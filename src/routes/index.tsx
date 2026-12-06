@@ -22,8 +22,12 @@ const FAQS = [
   { q: "Est-ce que vous desservez ma ville ?", a: "Nous desservons l'ensemble du Québec. Consultez la page Villes desservies pour confirmer votre municipalité." },
 ];
 
-// Build-time opt-in; existing service homepage stays intact unless explicitly enabled.
-const SHOW_TAKATAK_MIGRATION_NOTICE = import.meta.env.VITE_TAKATAK_MIGRATION_NOTICE_HOME === "true";
+// The owner-approved November notice is the production default. An explicit "false"
+// is the reversible rollback; development keeps the original service homepage.
+// This survives a Coolify rebuild that forgets the VITE_ build-time flag.
+const SHOW_TAKATAK_MIGRATION_NOTICE =
+  import.meta.env.VITE_TAKATAK_MIGRATION_NOTICE_HOME === "true" ||
+  (import.meta.env.PROD && import.meta.env.VITE_TAKATAK_MIGRATION_NOTICE_HOME !== "false");
 
 export const Route = createFileRoute("/")({
   head: () => SHOW_TAKATAK_MIGRATION_NOTICE ? ({
