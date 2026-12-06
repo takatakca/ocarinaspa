@@ -41,3 +41,7 @@ jobs:
         run: VITE_TAKATAK_MIGRATION_NOTICE_HOME=true npm run build:node
       - name: Verify built server with notice enabled
         run: VITE_TAKATAK_MIGRATION_NOTICE_HOME=true node scripts/verify-built-release.mjs
+      - name: Build with missing Coolify flag; approved notice remains enabled
+        run: env -u VITE_TAKATAK_MIGRATION_NOTICE_HOME npm run build:node
+      - name: Verify missing-flag production build keeps notice and services
+        run: env -u VITE_TAKATAK_MIGRATION_NOTICE_HOME node scripts/verify-built-release.mjs
