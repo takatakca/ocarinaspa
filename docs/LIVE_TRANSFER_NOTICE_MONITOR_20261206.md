@@ -14,6 +14,12 @@
 - `.github/workflows/live-transfer-notices.yml` runs on `main` push, manual dispatch and once every hour; PR execution checks script syntax without executing network requests. A failing public URL causes a **red Action job**, not a false success. A seven-day sanitized JSON receipt and Action step summary preserve each check's timestamp/HTTP status.
 - The monitor does **not** submit leads, query private clients, verify WordPress database tables, authorize a domain transfer, change DNS, mail, prices or payments, prove signed-in user flows, or self-heal a broken deployment. No secrets are needed or written. HTTP failures can also be temporary provider connectivity issues; inspect repeated evidence before changing production.
 
+## LIVE receipt and subsequent production-default correction (2026-12-06)
+
+[GitHub Actions run #47666654692](https://github.com/takatakca/ocarinaspa/actions/runs/47666654692), actual public HTTP requests at 15:24 UTC, **failed honestly**: Miel Aissa apex/www both PASS 200 with moved notice + transfer link; Ocarina apex/www both FAIL 200 with normal homepage (notice absent); `ocarinaspa.ca/services` PASS 200; `takatak.ca/transfert` PASS 200 with transfer form. Four of six checks passed. This is **not** a customer lead receipt or an authenticated business acceptance check.
+
+A follow-up code correction changes only the **production build fallback** in `src/routes/index.tsx`: when the optional `VITE_TAKATAK_MIGRATION_NOTICE_HOME` is missing, the previously approved notice remains enabled. Explicit `false` keeps the rollback path; the emergency `/services` route and phone number remain unchanged. The Node release verification and CI must cover unset, true and false builds. **Source merge alone is not LIVE remediation:** the actual active Coolify app still needs to rebuild/redeploy the fixed commit and a fresh public six-check receipt must pass before reporting that the Ocarina regression is fixed.
+
 ## Exact next LIVE fixes (do not re-run an old deployment blindly)
 
 1. In the **actual** Ocarina Coolify app and its build environment, inspect current `VITE_TAKATAK_MIGRATION_NOTICE_HOME` and active served commit/image. Persist `true` at **build time**, rebuild and redeploy using the existing approved rollback image. Verify apex + www present the intended notice, `/services` still responds, and `ocarina-release.json` matches the deployed SHA. Do not destroy the spa website or payment/invoice data.
