@@ -5,11 +5,10 @@ on:
     paths:
       - 'scripts/verify-live-transfer-notices.mjs'
       - '.github/workflows/live-transfer-notices.yml'
+  # Always verify the actual public pages after ANY main deployment, not only
+  # after a monitor script edit (which would miss an Ocarina notice regression).
   push:
     branches: [main]
-    paths:
-      - 'scripts/verify-live-transfer-notices.mjs'
-      - '.github/workflows/live-transfer-notices.yml'
   workflow_dispatch:
   schedule:
     - cron: '17 * * * *'
