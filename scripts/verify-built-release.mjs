@@ -31,7 +31,10 @@ try {
   assert.equal(home.status, 200, 'homepage response');
   const html = await home.text();
   const notice = html.includes('id="migration-notice-title"');
-  assert.equal(notice, process.env.VITE_TAKATAK_MIGRATION_NOTICE_HOME === 'true', 'notice activation must match the build flag');
+  // A production build defaults to the previously approved moved notice.
+  // The explicit string 'false' is the only rollback toggle; 'true' still works.
+  const expectedNotice = process.env.VITE_TAKATAK_MIGRATION_NOTICE_HOME !== 'false';
+  assert.equal(notice, expectedNotice, 'notice must be on by default in production, unless explicitly disabled');
   const services = await fetch(`http://127.0.0.1:${port}/services`);
   assert.equal(services.status, 200, 'services remain available');
   console.log(`PASS: built HTTP server, exact uncached revision, notice=${notice}, services 200`);
