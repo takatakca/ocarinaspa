@@ -1,0 +1,54 @@
+name: LIVE TAKATAK migration notice availability
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/verify-live-transfer-notices.mjs'
+      - '.github/workflows/live-transfer-notices.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/verify-live-transfer-notices.mjs'
+      - '.github/workflows/live-transfer-notices.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-transfer-notices-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  syntax:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate public monitor syntax without contacting production
+        run: node --check scripts/verify-live-transfer-notices.mjs
+
+  public-live-probe:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify public LIVE sites; no credential, lead, payment or private API
+        run: node scripts/verify-live-transfer-notices.mjs
+      - name: Retain sanitized public LIVE receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-transfer-notices-${{ github.run_id }}
+          path: live-transfer-report.json
+          if-no-files-found: warn
+          retention-days: 7
