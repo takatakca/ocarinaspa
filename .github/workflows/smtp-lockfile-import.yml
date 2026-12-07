@@ -1,0 +1,33 @@
+name: Import validated SMTP lockfile
+on:
+  push:
+    branches: [fix/ocarina-smtp-20261207]
+    paths: ['.github/workflows/smtp-lockfile-import.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: smtp-package-lock
+          run-id: 47827303987
+          github-token: ${{ github.token }}
+          path: validated-lock
+      - run: |
+          cp validated-lock/package-lock.json package-lock.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package-lock.json
+          git diff --cached --quiet || git commit -m 'build: commit validated SMTP lockfile from run 47827303987'
+          git push origin HEAD:fix/ocarina-smtp-20261207
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --legacy-peer-deps
+      - run: npx vitest run tests/email-delivery.test.ts
+      - run: npm test
+      - run: npm run build
