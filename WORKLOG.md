@@ -1,5 +1,7 @@
 # Work log
 
+- 2026-12-07 | GPT-6.2 | fix/ocarina-smtp-20261207 | blocked: npm/Git DNS in local runtime | SMTP transport and dependencies 78f3366f/870667e7; SMTP regression tests 00032515; admin/env/service/prelive updates through eadf9035; no LIVE proof, no merge | Generate lockfile via network-enabled CI, run tests/build, verify SMTP receipt and Coolify SHA; update Drive and remaining owner docs; preserve approved notice.
+
 - 2026-12-07 | GPT-6.2 @ ChatGPT | fix/ocarina-smtp-20261207 | active | SMTP-only migration; preserve delivery follow-up and approved notice | Implement secure transport, dependencies, tests and CI; no merge or live certification without evidence.
 
 - 2026-12-06 | GPT-6 @ ChatGPT | fix/ocarina-migration-notice-prod-default-20261206 → PR #9 | source fix in PR #9; CI/live receipt pending | Real main monitor run #47666654692 failed 2/6 for Ocarina apex/www normal homepage, other 4/6 PASS. Restored owner-approved Ocarina notice as default for production builds missing VITE flag; explicit false remains rollback, original spa home/dev and /services remain available; verified release and both CI flag cases updated + absent flag gate | Finish exact-head CI, review/merge, verify new deployed SHA and new live monitor receipt, confirm Lead Inbox provider intake separately; never claim LIVE from merge alone.
