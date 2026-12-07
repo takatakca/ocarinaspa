@@ -1,38 +1,47 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { enqueueTransactionalEmail } from "@/lib/email-queue.server";
 
+const { createTransport, sendMail } = vi.hoisted(() => ({ createTransport: vi.fn(), sendMail: vi.fn() }));
+vi.mock("nodemailer", () => ({ default: { createTransport } }));
 const message = { to: "test@example.invalid", subject: "Test", html: "<p>Test</p>", text: "Test" };
-describe("transactional email delivery result", () => {
-  const fetchMock = vi.fn();
+describe("transactional SMTP delivery", () => {
   beforeEach(() => {
-    vi.stubGlobal("fetch", fetchMock);
-    vi.stubEnv("RESEND_API_KEY", "");
+    vi.stubEnv("SMTP_HOST", "smtp.example.invalid");
+    vi.stubEnv("SMTP_USER", "test");
+    vi.stubEnv("SMTP_PASSWORD", "placeholder");
+    vi.stubEnv("SMTP_PORT", "465");
     vi.stubEnv("EMAIL_FROM", "Test <test@example.invalid>");
+    createTransport.mockReturnValue({ sendMail });
+    sendMail.mockResolvedValue({ accepted: [message.to], rejected: [] });
     vi.spyOn(console, "error").mockImplementation(() => {});
   });
-  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); fetchMock.mockReset(); });
-  it("does not pretend to queue an email when Resend is not configured", async () => {
+  afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks(); vi.resetAllMocks(); });
+  it("fails closed without credentials", async () => {
+    vi.stubEnv("SMTP_PASSWORD", "");
     expect(await enqueueTransactionalEmail(message)).toBe(false);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(createTransport).not.toHaveBeenCalled();
   });
-  it("returns delivery success only for a successful mocked provider response", async () => {
-    vi.stubEnv("RESEND_API_KEY", "unit-test-placeholder");
-    fetchMock.mockResolvedValue(new Response('{"id":"test"}', { status: 200 }));
+  it.each([465, 587])("requires verified TLS on port %s", async (port) => {
+    vi.stubEnv("SMTP_PORT", String(port));
     expect(await enqueueTransactionalEmail(message)).toBe(true);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, request] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://api.resend.com/emails");
-    expect(JSON.parse(request.body)).toMatchObject({ to: [message.to], from: "Test <test@example.invalid>" });
+    expect(createTransport).toHaveBeenCalledWith(expect.objectContaining({
+      port, secure: port === 465, requireTLS: true,
+      tls: { rejectUnauthorized: true, minVersion: "TLSv1.2" },
+    }));
+    expect(sendMail).toHaveBeenCalledWith({ from: "Test <test@example.invalid>", ...message });
   });
-  it.each([401, 429, 500])("reports provider HTTP %s without logging the body", async (status) => {
-    vi.stubEnv("RESEND_API_KEY", "unit-test-placeholder");
-    fetchMock.mockResolvedValue(new Response("PRIVATE_PROVIDER_BODY", { status }));
+  it("rejects unsupported ports", async () => {
+    vi.stubEnv("SMTP_PORT", "25");
+    expect(await enqueueTransactionalEmail(message)).toBe(false);
+    expect(createTransport).not.toHaveBeenCalled();
+  });
+  it("reports rejected recipients", async () => {
+    sendMail.mockResolvedValue({ accepted: [], rejected: [message.to] });
+    expect(await enqueueTransactionalEmail(message)).toBe(false);
+  });
+  it("does not log private provider errors", async () => {
+    sendMail.mockRejectedValue(new Error("PRIVATE_PROVIDER_BODY"));
     expect(await enqueueTransactionalEmail(message)).toBe(false);
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain("PRIVATE_PROVIDER_BODY");
-  });
-  it("reports a network failure as undelivered", async () => {
-    vi.stubEnv("RESEND_API_KEY", "unit-test-placeholder");
-    fetchMock.mockRejectedValue(new Error("network unavailable"));
-    expect(await enqueueTransactionalEmail(message)).toBe(false);
   });
 });
