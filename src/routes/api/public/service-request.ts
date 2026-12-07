@@ -130,7 +130,7 @@ async function dispatchEmails(req: {
     (req.spa_model ? `Modèle: ${req.spa_model}\n` : "") +
     (req.problem_description ? `\nProblème:\n${req.problem_description}\n` : "");
 
-  // Sent through Resend; a refused or unconfigured send throws so the caller records a follow-up task.
+  // Sent through SMTP; a refused or unconfigured send throws so the caller records a follow-up task.
   const { enqueueTransactionalEmail } = await import("@/lib/email-queue.server");
   const undelivered: string[] = [];
   const send = async (message: { to: string; subject: string; html: string; text: string }) => {
