@@ -1,3 +1,5 @@
+import nodemailer from "nodemailer";
+
 export type TransactionalEmail = {
   to: string;
   subject: string;
@@ -10,42 +12,28 @@ function senderAddress() {
   return configured || "Ocarina Spa <factures@ocarinaspa.ca>";
 }
 
-async function sendWithResend(message: TransactionalEmail): Promise<boolean> {
-  const resendKey = (process.env.RESEND_API_KEY ?? "").trim();
-  if (!resendKey) return false;
-
-  const payload = {
-    from: senderAddress(),
-    to: [message.to],
-    subject: message.subject,
-    html: message.html,
-    text: message.text,
-  };
-
-  const direct = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${resendKey}`,
-    },
-    body: JSON.stringify(payload),
+async function sendWithSmtp(message: TransactionalEmail): Promise<boolean> {
+  const host = (process.env.SMTP_HOST ?? "").trim();
+  const user = (process.env.SMTP_USER ?? "").trim();
+  const pass = process.env.SMTP_PASSWORD ?? "";
+  const port = Number(process.env.SMTP_PORT ?? "465");
+  if (!host || !user || !pass || ![465, 587].includes(port)) return false;
+  const transport = nodemailer.createTransport({
+    host, port, secure: port === 465, requireTLS: true,
+    auth: { user, pass },
+    tls: { rejectUnauthorized: true, minVersion: "TLSv1.2" },
+    connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 30000,
   });
-  if (direct.ok) return true;
-  // Do not log provider response bodies: they can contain customer data.
-  console.error(`[email] resend api failed [${direct.status}]`);
-  return false;
+  const result = await transport.sendMail({ from: senderAddress(), ...message });
+  return result.accepted.length > 0 && result.rejected.length === 0;
 }
 
-/**
- * Deliver a transactional email through Resend.
- * Returns false when Resend is not configured or refuses the message, so callers record a follow-up
- * instead of assuming delivery (the former editor-managed queue has no consumer on this host).
- */
+/** SMTP acceptance is not proof of inbox delivery. False preserves caller follow-up. */
 export async function enqueueTransactionalEmail(message: TransactionalEmail) {
   try {
-    return await sendWithResend(message);
-  } catch (error) {
-    console.error("[email] resend send threw", error instanceof Error ? error.message : String(error));
+    return await sendWithSmtp(message);
+  } catch {
+    console.error("[email] SMTP send failed");
     return false;
   }
 }
