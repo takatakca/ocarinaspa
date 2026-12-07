@@ -1,5 +1,7 @@
 # Work log
 
+- 2026-12-07 | GPT-6.2 | fix/ocarina-smtp-20261207 | technical CI passed; LIVE blocked | Lockfile committed 534a24c6 from artifact 16061809910; import run 47833319485 job 146677605209 passed npm ci, SMTP tests, full suite and build after commit; no separate push run for bot SHA | Audit Resend references, verify authorized SMTP inbox receipt, Coolify deployment SHA, production controls and competitor; no merge or closure email.
+
 - 2026-12-07 | GPT-6.2 | fix/ocarina-smtp-20261207 | blocked: npm/Git DNS in local runtime | SMTP transport and dependencies 78f3366f/870667e7; SMTP regression tests 00032515; admin/env/service/prelive updates through eadf9035; no LIVE proof, no merge | Generate lockfile via network-enabled CI, run tests/build, verify SMTP receipt and Coolify SHA; update Drive and remaining owner docs; preserve approved notice.
 
 - 2026-12-07 | GPT-6.2 @ ChatGPT | fix/ocarina-smtp-20261207 | active | SMTP-only migration; preserve delivery follow-up and approved notice | Implement secure transport, dependencies, tests and CI; no merge or live certification without evidence.
