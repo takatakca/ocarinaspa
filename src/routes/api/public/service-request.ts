@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { PUBLIC_PHONE } from "@/lib/public-phone";
 
 const schema = z.object({
   full_name: z.string().trim().min(2).max(100),
@@ -157,7 +158,7 @@ async function dispatchEmails(req: {
   const clientHtml =
     `<h2>Merci ${escapeHtml(req.full_name)} !</h2>` +
     `<p>Nous avons bien reçu votre demande pour <strong>${escapeHtml(req.service_type)}</strong> à ${escapeHtml(req.city)}.</p>` +
-    `<p>Notre équipe vous contactera très rapidement. Pour une urgence, appelez-nous au <a href="tel:+18199137727">819-913-7727</a>.</p>` +
+    `<p>Notre équipe vous contactera très rapidement. Pour une urgence, appelez-nous au <a href="tel:${PUBLIC_PHONE.tel}">${PUBLIC_PHONE.display}</a>.</p>` +
     `<p style="color:#666;font-size:13px;margin-top:24px">— L'équipe Ocarina Spa Québec</p>`;
 
   // Admin notification
@@ -173,7 +174,7 @@ async function dispatchEmails(req: {
     to: req.email,
     subject: `Nous avons bien reçu votre demande — Ocarina Spa Québec`,
     html: clientHtml,
-    text: `Bonjour ${req.full_name},\n\nNous avons bien reçu votre demande pour ${req.service_type} à ${req.city}.\nNotre équipe vous contactera rapidement.\n\nUrgence ? 819-913-7727\n\n— Ocarina Spa Québec`,
+    text: `Bonjour ${req.full_name},\n\nNous avons bien reçu votre demande pour ${req.service_type} à ${req.city}.\nNotre équipe vous contactera rapidement.\n\nUrgence ? ${PUBLIC_PHONE.display}\n\n— Ocarina Spa Québec`,
   });
   if (undelivered.length) throw new Error(`email not delivered: ${undelivered.join(", ")}`);
 }

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { trackFormSubmit } from "@/lib/gtag";
+import { PUBLIC_PHONE } from "@/lib/public-phone";
 
 const schema = z.object({
   full_name: z.string().trim().min(2, "Nom requis").max(100),
@@ -68,7 +69,7 @@ export function ServiceRequestForm({
       form.reset();
     } catch (err) {
       console.error(err);
-      toast.error("Une erreur est survenue. Appelez-nous au 819-913-7727.");
+      toast.error(`Une erreur est survenue. Appelez-nous au ${PUBLIC_PHONE.display}.`);
     } finally {
       setSubmitting(false);
     }

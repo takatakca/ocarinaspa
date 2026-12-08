@@ -5,6 +5,7 @@
  * touch wiring, bypass a GFCI/breaker or dismantle a pump or heater.
  */
 import { SPA_ERROR_CODES, type ErrorCode } from "@/data/spaErrorCodes";
+import { PUBLIC_PHONE } from "@/lib/public-phone";
 
 export type PreDiagnosticInput = {
   brand: string;
@@ -25,7 +26,7 @@ export type PreDiagnostic = {
 
 const CODE_ALIASES: Record<string, string> = { DRY: "DR", SNA: "SN", SNB: "SN" };
 const HIGH_URGENCY_CODES = new Set(["ICE", "OH", "HL"]);
-const PHONE = "819-913-7727";
+const PHONE = PUBLIC_PHONE.display;
 
 const normalize = (s: string) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const hasAny = (text: string, words: string[]) => words.some((w) => text.includes(w));
