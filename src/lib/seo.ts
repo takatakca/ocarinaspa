@@ -1,11 +1,12 @@
 import logo from "@/assets/ocarina-logo.png";
+import { PUBLIC_PHONE } from "@/lib/public-phone";
 
 export const SITE = {
   name: "Ocarina Spa",
   legalName: "Ocarina Spa Québec",
   domain: "https://ocarinaspa.ca",
-  phone: "819-913-7727",
-  phoneTel: "+18199137727",
+  phone: PUBLIC_PHONE.display,
+  phoneTel: PUBLIC_PHONE.tel,
   email: "info@ocarinaspa.ca",
   logo,
   address: {

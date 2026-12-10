@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Layout } from "@/components/Layout";
 import { StoreLocator } from "@/components/StoreLocator";
 import { SITE, localBusinessSchema, altLinks } from "@/lib/seo";
+import { PUBLIC_PHONE } from "@/lib/public-phone";
 
 const PAGE_URL = `${SITE.domain}/succursales`;
 
@@ -12,7 +13,7 @@ export const Route = createFileRoute("/succursales")({
       {
         name: "description",
         content:
-          "Réparation de spa, vente de spas, pièces et service dans les zones desservies au Québec. Contactez Ocarina Spa au 819-913-7727.",
+          `Réparation de spa, vente de spas, pièces et service dans les zones desservies au Québec. Contactez Ocarina Spa au ${PUBLIC_PHONE.display}.`,
       },
       { property: "og:title", content: "Ocarina Spa Québec — Nous trouver" },
       {

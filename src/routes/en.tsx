@@ -5,12 +5,13 @@ import { SITE, localBusinessSchema, altLinks } from "@/lib/seo";
 import { trackPhoneCall } from "@/lib/gtag";
 import { Phone, CheckCircle2 } from "lucide-react";
 import technician from "@/assets/hero-technicien-ocarina.jpg";
+import { PUBLIC_PHONE } from "@/lib/public-phone";
 
 export const Route = createFileRoute("/en")({
   head: () => ({
     meta: [
       { title: "Hot Tub Repair & Spa Service in Quebec — Ocarina Spa" },
-      { name: "description", content: "Professional mobile hot tub and spa service in supported Quebec areas: repair, maintenance, installation, opening and closing. Call 819-913-7727 to confirm availability." },
+      { name: "description", content: `Professional mobile hot tub and spa service in supported Quebec areas: repair, maintenance, installation, opening and closing. Call ${PUBLIC_PHONE.display} to confirm availability.` },
       { property: "og:title", content: "Ocarina Spa — Hot tub & spa service in Quebec" },
       { property: "og:description", content: "Mobile hot tub repair and maintenance in supported Quebec areas." },
       { property: "og:locale", content: "en_CA" },
