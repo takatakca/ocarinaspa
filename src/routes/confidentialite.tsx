@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
@@ -31,14 +31,14 @@ function PrivacyPage() {
       <main className="bg-surface py-12">
         <article className="container mx-auto max-w-4xl px-4">
           <div className="rounded-2xl border border-border bg-background p-6 shadow-sm md:p-10">
-            <p className="text-sm font-semibold uppercase tracking-wide text-brand">Confidentialité</p>
+            <p className="text-sm font-semibold uppercase tracking-wide text-brand">Confidentialité · Privacy · Privacidad</p>
             <h1 className="mt-2 font-display text-3xl font-bold md:text-4xl">Politique de confidentialité</h1>
-            <p className="mt-3 text-sm text-muted-foreground">Dernière mise à jour : 9 août 2026</p>
+            <p className="mt-3 text-sm text-muted-foreground">Dernière mise à jour : 10 décembre 2026</p>
 
             <div className="mt-8 space-y-7 text-sm leading-7 text-foreground/90">
               <section>
                 <h2 className="text-xl font-semibold">Responsable de la protection des renseignements personnels</h2>
-                <p className="mt-2">Ocarina Spa Québec — Responsable de la protection des renseignements personnels<br />Courriel : <a className="text-brand underline" href={`mailto:${SITE.email}`}>{SITE.email}</a><br />Téléphone : <a className="text-brand underline" href={`tel:${SITE.phoneTel}`}>{SITE.phone}</a></p>
+                <p className="mt-2"><strong>Pierre Lévesque</strong> — Ocarina Spa Québec<br />Courriel : <a className="text-brand underline" href={`mailto:${SITE.email}`}>{SITE.email}</a><br />Téléphone : <a className="text-brand underline" href={`tel:${SITE.phoneTel}`}>{SITE.phone}</a></p>
               </section>
 
               <section>
@@ -75,6 +75,18 @@ function PrivacyPage() {
               <section>
                 <h2 className="text-xl font-semibold">Vos droits</h2>
                 <p className="mt-2">Vous pouvez communiquer avec Ocarina Spa pour demander l’accès ou la rectification de vos renseignements, poser une question sur leur utilisation ou retirer un consentement lorsqu’il peut être retiré. Certaines données doivent toutefois être conservées lorsqu’une obligation légale ou comptable l’exige.</p>
+              </section>
+
+              <section lang="en" className="border-t border-border pt-7">
+                <h2 className="text-xl font-semibold">Privacy summary — English</h2>
+                <p className="mt-2"><strong>Privacy officer: Pierre Lévesque.</strong> Ocarina Spa collects contact and service information you submit to respond to requests, plan and document service, administer invoices/payments, provide follow-up and protect operations. Payment-card data is processed by Stripe and is not stored by this website.</p>
+                <p className="mt-2">Supabase supports authentication/data and Google analytics/advertising tools load only after the relevant consent. You may refuse optional analytics/advertising, change your choices, request access or correction, ask how your information is used, and withdraw consent where applicable. Contact <a className="text-brand underline" href={`mailto:${SITE.email}`}>{SITE.email}</a> or {SITE.phone}.</p>
+              </section>
+
+              <section lang="es" className="border-t border-border pt-7">
+                <h2 className="text-xl font-semibold">Resumen de privacidad — Español</h2>
+                <p className="mt-2"><strong>Responsable de privacidad: Pierre Lévesque.</strong> Ocarina Spa recopila los datos de contacto y de servicio que usted proporciona para responder a solicitudes, planificar y documentar el servicio, administrar facturas/pagos, hacer seguimiento y proteger las operaciones. Los datos de tarjeta son procesados por Stripe y no se almacenan en este sitio.</p>
+                <p className="mt-2">Supabase admite autenticación/datos y las herramientas opcionales de Google Analytics/publicidad solo se cargan después del consentimiento correspondiente. Puede rechazar estas herramientas, cambiar sus preferencias, solicitar acceso o corrección, preguntar sobre el uso de sus datos y retirar el consentimiento cuando corresponda. Contacto: <a className="text-brand underline" href={`mailto:${SITE.email}`}>{SITE.email}</a> o {SITE.phone}.</p>
               </section>
             </div>
           </div>
