@@ -2,6 +2,9 @@
 // Public LIVE monitoring only. Never submits leads, emails, payments or account data.
 import { writeFile } from 'node:fs/promises';
 
+// Exact checked-out revision for read-only production freshness proof.
+const expectedRevision = (process.env.GITHUB_SHA ?? process.env.SOURCE_COMMIT ?? '').trim().toLowerCase();
+
 const BASE = [
   {
     id: 'mielaissa-apex',
@@ -34,6 +37,21 @@ const BASE = [
     expect: (html) => /id=["']migration-notice-title["']/.test(html)
       && /https:\/\/takatak\.ca\/transfert/i.test(html),
     condition: 'approved Ocarina migration notice and TAKATAK transfer link',
+  },
+  {
+    id: 'ocarina-release-revision',
+    url: 'https://ocarinaspa.ca/ocarina-release.json',
+    expectedHost: ['ocarinaspa.ca', 'www.ocarinaspa.ca'],
+    noStore: true,
+    expect: (body) => {
+      if (!/^[a-f0-9]{40}$/.test(expectedRevision)) return false;
+      try {
+        return JSON.parse(body)?.revision === expectedRevision;
+      } catch {
+        return false;
+      }
+    },
+    condition: `uncached release manifest matches source revision ${expectedRevision || '(missing GITHUB_SHA)'}`,
   },
   {
     id: 'ocarina-services',
@@ -74,8 +92,10 @@ for (const check of BASE) {
       reason = `unexpected HTTP ${status}`;
     } else {
       const body = (await response.text()).replace(/(?:&nbsp;|&#160;|\u00a0)/gi, ' ');
-      ok = check.expect(body);
-      reason = ok ? 'expected live content found' : `missing ${check.condition}`;
+      const cacheOk = !check.noStore || /\bno-store\b/i.test(response.headers.get('cache-control') ?? '');
+      ok = cacheOk && check.expect(body);
+      reason = !cacheOk ? 'release manifest missing no-store cache policy'
+        : ok ? 'expected live content found' : `missing ${check.condition}`;
     }
   } catch (error) {
     reason = error instanceof Error ? error.name : 'network error';
@@ -87,7 +107,7 @@ for (const check of BASE) {
 }
 
 const checkedAt = new Date().toISOString();
-const report = { checkedAt, scope: 'public HTTP and content only; no lead, payment, database or deployment certification', checks: rows };
+const report = { checkedAt, scope: 'public HTTP/content plus exact uncached Ocarina source revision; no lead, payment, database or provider certification', checks: rows };
 await writeFile('live-transfer-report.json', JSON.stringify(report, null, 2) + '\n', 'utf8');
 if (process.env.GITHUB_STEP_SUMMARY) {
   const summary = [
