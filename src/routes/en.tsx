@@ -53,7 +53,7 @@ export const Route = createFileRoute("/en")({
         </div>
       </section>
       <section className="container mx-auto px-4 py-16 max-w-2xl">
-        <ServiceRequestForm defaultService="Hot tub repair" />
+        <ServiceRequestForm locale="en" defaultService="Réparation de spa" />
       </section>
     </Layout>
   ),

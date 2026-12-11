@@ -27,11 +27,27 @@ pkg.scripts?.['prelive:check'] === 'node scripts/prelive-check.mjs'
 exists('bun.lockb') ? fail('stale bun.lockb can override npm dependency resolution') : pass('npm is the only lockfile strategy');
 exists('wrangler.jsonc') ? fail('stale Cloudflare wrangler config is present in Node release') : pass('no stale Cloudflare wrangler deployment config');
 
-// No editor-hosted AI gateway or email queue: pre-diagnostic is rule-based, invoices use the admin form, email uses Resend.
+// No editor-hosted AI gateway or email queue: pre-diagnostic is rule-based, invoices use the admin form, email is SMTP-only.
 const srcFiles = (dir) => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? srcFiles(path.join(dir, e.name)) : /\.(ts|tsx)$/.test(e.name) ? [path.join(dir, e.name)] : []);
 const lovableRuntime = srcFiles('src').filter((f) => /ai\.gateway\.lovable\.dev|LOVABLE_API_KEY|enqueue_email/.test(read(f)));
 lovableRuntime.length ? fail(`editor-hosted AI/email dependency remains in ${lovableRuntime.join(', ')}`) : pass('no editor-hosted AI gateway or email queue in runtime code');
+
+const emailRuntime = read('src/lib/email-queue.server.ts');
+emailRuntime.includes('SMTP_HOST') && (emailRuntime.includes('STARTTLS') || emailRuntime.includes('tls.connect'))
+  ? pass('transactional email runtime is SMTP/TLS based')
+  : fail('SMTP/TLS transactional email runtime is missing');
+/RESEND_API_KEY|api\.resend\.com/i.test(emailRuntime)
+  ? fail('Resend runtime dependency remains in transactional email')
+  : pass('no Resend runtime dependency remains in transactional email');
+const siteConfig = read('src/site.config.ts');
+siteConfig.includes('Pierre Lévesque')
+  ? pass('Law 25 privacy officer is named in site configuration')
+  : fail('Law 25 privacy officer name is missing');
+const privacyRoute = read('src/routes/confidentialite.tsx');
+privacyRoute.includes('lang="en"') && privacyRoute.includes('lang="es"')
+  ? pass('privacy policy includes EN and ES summaries')
+  : fail('privacy policy EN/ES summaries are missing');
 
 // Lockfile sanity. This audited archive intentionally removes the original stale lockfile.
 // The deployment runner must generate a fresh lock from package.json, then CI should use npm ci.

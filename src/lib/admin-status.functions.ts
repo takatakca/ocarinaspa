@@ -134,7 +134,7 @@ export const getSystemStatus = createServerFn({ method: "GET" })
       automationCronSecret: has(process.env.AUTOMATION_CRON_SECRET_V2),
       creditRedemptionMigrationApplied,
       refundReconciliationMigrationApplied,
-      emailDelivery: has(process.env.RESEND_API_KEY) && has(process.env.EMAIL_FROM),
+      emailDelivery: has(process.env.SMTP_HOST) && has(process.env.SMTP_USER) && has(process.env.SMTP_PASSWORD) && has(process.env.SMTP_FROM || process.env.EMAIL_FROM),
       adminAccessVerified: true,
     };
   });

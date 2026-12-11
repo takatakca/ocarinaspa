@@ -15,7 +15,7 @@ Updated 2026-10-29. Hands-on checklist for the hosting move (MochaHost → Cooli
 - Website: https://ocarinaspa.ca (www redirects) — Coolify server vps2, project OCARINASPA, app `ocarinaspa`, auto-deploys `main`
 - Supabase project: `jbdkvdowxwrwyuhglxgu`
 - DNS zone: the old MochaHost account until O-13, then the main MochaHost account (copy already prepared). Only the website records point to Coolify; mail stays at MochaHost
-- Email is sent through Resend (no Lovable). No mailbox or forwarder exists yet for ocarinaspa.ca
+- Transactional email is SMTP-only (no Lovable/Resend runtime). SMTP credentials belong in the Coolify environment; mailbox/forwarder routing remains a separate mail-hosting task.
 
 ## 🔧 OWNER — manual work
 
@@ -27,7 +27,7 @@ Updated 2026-10-29. Hands-on checklist for the hosting move (MochaHost → Cooli
 ### O-02 · 🔧 OWNER · ⬜ TO DO — Add the server keys in Coolify
 - Where: Coolify → Projects → OCARINASPA → production → ocarinaspa → Environment Variables → + Add. Turn “Available at Buildtime” OFF except for keys starting with VITE_. Save all, then Restart (or Redeploy if a VITE_ key changed).
 - SUPABASE_SERVICE_ROLE_KEY — Supabase → project jbdkvdowxwrwyuhglxgu → Project Settings → API Keys → service_role
-- RESEND_API_KEY — resend.com → API Keys → Create (sending access); EMAIL_FROM = Ocarina Spa <factures@ocarinaspa.ca>
+- SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM — use the existing authorized mail provider; keep SMTP_PASSWORD server-only. Port 587 uses STARTTLS; port 465 uses implicit TLS.
 - STRIPE_SECRET_KEY (sk_…), STRIPE_PUBLISHABLE_KEY (pk_…) — Stripe → Developers → API keys
 - STRIPE_ACCOUNT_ID (acct_…) — Stripe → Settings → Business → Account details
 - GST_REGISTRATION_NUMBER, QST_REGISTRATION_NUMBER — your TPS/TVQ numbers
@@ -41,9 +41,9 @@ Updated 2026-10-29. Hands-on checklist for the hosting move (MochaHost → Cooli
 - Events: invoice.paid, invoice.payment_succeeded, charge.refunded → copy the Signing secret into STRIPE_WEBHOOK_SECRET
 - Stripe → Product catalog → Tax rates: TPS 5 % and TVQ 9.975 % (exclusive) → STRIPE_GST_TAX_RATE_ID, STRIPE_QST_TAX_RATE_ID
 
-### O-04 · 🔧 OWNER · ⬜ TO DO — Verify the email domain in Resend
-- resend.com → Domains → Add domain ocarinaspa.ca
-- Send Claude a screenshot of the DNS records Resend shows (Claude adds them: C-04)
+### O-04 · 🔧 OWNER · ⬜ TO DO — Verify the SMTP sending identity
+- Confirm the existing authorized SMTP account can send as the configured `SMTP_FROM` address for ocarinaspa.ca.
+- If the mail provider requires SPF/DKIM records, provide only the record names/values needed for the live DNS update; do not expose the SMTP password.
 
 ### O-05 · 🔧 OWNER · ⬜ TO DO — Choose where info@ocarinaspa.ca forwards
 - New service-request alerts are sent to info@ocarinaspa.ca, which does not exist yet
@@ -56,8 +56,8 @@ Updated 2026-10-29. Hands-on checklist for the hosting move (MochaHost → Cooli
 
 ## 🤖 CLAUDE — agent work
 
-### C-04 · 🤖 CLAUDE · ⏳ WAITING — Add Resend's DNS records to ocarinaspa.ca
-- In the live zone and in the the main MochaHost account copy
+### C-04 · 🤖 CLAUDE · ⏳ WAITING — Apply required SMTP sender-authentication DNS records
+- Only if the authorized mail provider requires SPF/DKIM changes; preserve existing MX/mail routing.
 - *Waits on:* O-04
 
 ### C-05 · 🤖 CLAUDE · ⏳ WAITING — Create the info@ocarinaspa.ca forwarder

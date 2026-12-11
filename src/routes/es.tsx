@@ -42,8 +42,7 @@ export const Route = createFileRoute("/es")({
         </div>
       </section>
       <section className="container mx-auto px-4 py-16 max-w-2xl">
-        <p className="mb-4 text-sm text-muted-foreground">El formulario de servicio se procesa actualmente en francés; nuestro equipo puede continuar el seguimiento en español.</p>
-        <ServiceRequestForm defaultService="Réparation de spa" />
+        <ServiceRequestForm locale="es" defaultService="Réparation de spa" />
       </section>
     </Layout>
   ),

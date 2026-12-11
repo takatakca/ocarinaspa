@@ -45,7 +45,7 @@ The workflow builds and packages on every push to `main`, uploads a downloadable
 
 ## 4. Runtime environment — never put secret values in GitHub source
 
-At minimum: `NODE_ENV=production`, `PUBLIC_SITE_URL=https://ocarinaspa.ca`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_ACCOUNT_ID`, `STRIPE_PUBLISHABLE_KEY`, `ADMIN_EMAILS`, `AUTOMATION_CRON_SECRET_V2`, verified `RESEND_API_KEY` and `EMAIL_FROM`.
+At minimum: `NODE_ENV=production`, `PUBLIC_SITE_URL=https://ocarinaspa.ca`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_ACCOUNT_ID`, `STRIPE_PUBLISHABLE_KEY`, `ADMIN_EMAILS`, `AUTOMATION_CRON_SECRET_V2`, verified `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `SMTP_FROM` (or legacy `EMAIL_FROM` sender alias).
 
 Also configure TPS/TVQ, Interac, social destinations and conversion labels as described in `LAUNCH_CHECKLIST.md`. In Supabase apply all pending migrations **before** enabling production workflows.
 
@@ -59,4 +59,4 @@ Also configure TPS/TVQ, Interac, social destinations and conversion labels as de
 
 ## 6. Manual launch validation
 
-Use `/admin/qa` and `LAUNCH_CHECKLIST.md`: confirm the actual Stripe live account, signed webhook, invoices, Interac, refunds, TPS/TVQ, Supabase migrations/RLS, official review links, Resend delivery, EN/ES language scope and real employee imagery.
+Use `/admin/qa` and `LAUNCH_CHECKLIST.md`: confirm the actual Stripe live account, signed webhook, invoices, Interac, refunds, TPS/TVQ, Supabase migrations/RLS, official review links, SMTP delivery, EN/ES language scope and real employee imagery.
