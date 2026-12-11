@@ -142,7 +142,14 @@ for (const check of BASE) {
       const cacheOk = !check.noStore || /\bno-store\b/i.test(response.headers.get('cache-control') ?? '');
       const assessment = typeof check.assess === 'function'
         ? check.assess(body)
-        : { ok: check.expect(body), observedRevision: null, reason: 'expected live content found' };
+        : (() => {
+            const contentMatches = check.expect(body);
+            return {
+              ok: contentMatches,
+              observedRevision: null,
+              reason: contentMatches ? 'expected live content found' : `missing ${check.condition}`,
+            };
+          })();
       observedRevision = assessment.observedRevision ?? null;
       ok = cacheOk && assessment.ok;
       reason = !cacheOk ? 'release manifest missing no-store cache policy' : assessment.reason;
