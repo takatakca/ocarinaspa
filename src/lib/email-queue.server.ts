@@ -15,6 +15,15 @@ function env(name: string) {
   return (process.env[name] ?? "").trim();
 }
 
+function smtpPort() {
+  const port = Number(env("SMTP_PORT") || "587");
+  return Number.isInteger(port) && port >= 1 && port <= 65535 ? port : null;
+}
+
+export function isSmtpConfigured() {
+  return Boolean(env("SMTP_HOST") && env("SMTP_USER") && env("SMTP_PASSWORD") && smtpPort());
+}
+
 function senderAddress() {
   return env("SMTP_FROM") || env("EMAIL_FROM") || "Ocarina Spa <factures@ocarinaspa.ca>";
 }
@@ -103,6 +112,10 @@ function upgradeTls(socket: net.Socket, host: string) {
   });
 }
 
+function base64Lines(value: string) {
+  return Buffer.from(value, "utf8").toString("base64").match(/.{1,76}/g)?.join("\r\n") ?? "";
+}
+
 function mime(message: TransactionalEmail) {
   const from = header(senderAddress());
   const to = mailbox(message.to);
@@ -120,12 +133,12 @@ function mime(message: TransactionalEmail) {
     'Content-Type: text/plain; charset="UTF-8"',
     "Content-Transfer-Encoding: base64",
     "",
-    Buffer.from(message.text, "utf8").toString("base64"),
+    base64Lines(message.text),
     `--${boundary}`,
     'Content-Type: text/html; charset="UTF-8"',
     "Content-Transfer-Encoding: base64",
     "",
-    Buffer.from(message.html, "utf8").toString("base64"),
+    base64Lines(message.html),
     `--${boundary}--`,
     "",
   ].join("\r\n");
@@ -136,10 +149,10 @@ async function sendWithSmtp(message: TransactionalEmail): Promise<boolean> {
   const host = env("SMTP_HOST");
   const user = env("SMTP_USER");
   const password = env("SMTP_PASSWORD");
-  const port = Number(env("SMTP_PORT") || "587");
-  const implicitTls = env("SMTP_SECURE").toLowerCase() === "true" || port === 465;
-  if (!host || !user || !password || !Number.isInteger(port) || port < 1 || port > 65535) return false;
+  const port = smtpPort();
+  if (!isSmtpConfigured() || !port) return false;
 
+  const implicitTls = env("SMTP_SECURE").toLowerCase() === "true" || port === 465;
   let socket: SmtpSocket = implicitTls ? await connectTls(host, port) : await connectPlain(host, port);
   try {
     const banner = await readResponse(socket);
