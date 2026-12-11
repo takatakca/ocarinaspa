@@ -63,3 +63,12 @@ No email or draft was sent; no customer lead or real order was submitted; no pay
 - Google Drive update not possible: connector is `DISABLED_BY_ADMIN` / `NOT_AVAILABLE` and browser context is unavailable. GitHub worklog/owner actions/checkpoint were updated and re-read; no Drive reconnect attempted.
 
 **Status remains NOT 100% LIVE.** Public site/transfer checks and the current application-source revision are verified; production deployment control, data architecture and authenticated commercial acceptance remain unproven.
+
+
+## Revalidation finale du marqueur public — 2026-12-11 09:37 EST
+
+- Public monitor [#48804373638](https://github.com/takatakca/ocarinaspa/actions/runs/48804373638): **SUCCESS 7/7**, including both Miel Aissa pages, Ocarina apex/www, the release manifest, /services and TAKATAK /transfert. Receipt artifact ID 16532676613.
+- The public manifest now reports live application-source commit cd3e1584fa3e58b45c44548143cec4f5e01554c6; main at this check was 8c610e4b11799d95bc3a536a4ec03982626b841d. The only intervening path is WORKLOG.md, proving the application source itself has not drifted.
+- The Node release CI for application commit cd3e158 passed [#48804017903](https://github.com/takatakca/ocarinaspa/actions/runs/48804017903). A newer Node run for the docs-only head 8c610e4 was still pending runner allocation [#48804373692](https://github.com/takatakca/ocarinaspa/actions/runs/48804373692); no application source changes were part of that commit.
+
+This does not remove the outstanding owner/provider gates listed above: Coolify direct deployment/container proof, PostgreSQL migration, authenticated admin acceptance, SMTP delivery proof, Lead Inbox receipt, Stripe/tax/Interac/cron readiness, MIMT approval and unavailable Google Drive integration.
