@@ -1,3 +1,5 @@
+> **Finalisation checkpoint — 2026-12-10 20:03 EST:** verified source head `9df60180ce8dbc0b148b20fbcbbf60b1c93dd152` has a fully successful Node release run (#48686632391). Public monitor #48686632514 proves apex, www and /services plus TAKATAK /transfert are available, but production still serves release `93be1bcd51e032b82693be36e1eb17dd9dd2a66e`. Source is now SMTP-only and names Pierre Lévesque for Law 25; these changes are **not LIVE until Coolify deploys current main**. The current application still depends on Supabase auth/data, so the required PostgreSQL-on-Coolify migration remains an owner/environment gate and must include backup + restore proof. Drive/Chrome were deliberately bypassed.
+
 > Current release handoff (2026-11-07 11:16 UTC): see [RELEASE_20261107.md](RELEASE_20261107.md). Production is the existing Coolify app on VPS1, controlled by VPS2; the approved notice is already visible. Provider/commerce activation remains separately unverified. The instructions below include historical context. Signed: Codex — ChatGPT Work.
 
 # Owner actions — ocarinaspa.ca
@@ -24,9 +26,11 @@ Updated 2026-10-29. Hands-on checklist for the hosting move (MochaHost → Cooli
 - The notes/fix PRs opened on 2026-10-29: revers-canada-hope (header fix + notes), droneair (revision + health check + notes), mimtcaapp (notes), r2neet (notes)
 - mimtcaapp #77 (from another agent: removes the old FTP uploads from the Deploy workflow)
 
-### O-02 · 🔧 OWNER · ⬜ TO DO — Add the server keys in Coolify
-- Where: Coolify → Projects → OCARINASPA → production → ocarinaspa → Environment Variables → + Add. Turn “Available at Buildtime” OFF except for keys starting with VITE_. Save all, then Restart (or Redeploy if a VITE_ key changed).
-- SUPABASE_SERVICE_ROLE_KEY — Supabase → project jbdkvdowxwrwyuhglxgu → Project Settings → API Keys → service_role
+### O-02 · 🔧 OWNER · ⬜ TO DO — Deploy current main and complete the database/runtime cutover in Coolify
+- Where: Coolify → Projects → OCARINASPA → production → ocarinaspa. Confirm the active release marker first, then deploy current `main`; do not touch DNS, Stripe data or payment records merely to satisfy a monitor.
+- **Database final state:** PostgreSQL on Coolify. The current source/runtime is still Supabase-backed; do not treat `SUPABASE_SERVICE_ROLE_KEY` as the final architecture. Before any data cutover, create a complete restorable backup/export, provision the target PostgreSQL database, prove a restore, then migrate schema/data/auth-dependent flows with row-level authorization preserved. This requires authorized production database access and cannot be certified from GitHub alone.
+- **Mail final state:** configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` server-side. Do not restore Resend runtime.
+- Keep secret values outside GitHub; build-time exposure stays OFF except for intentional public `VITE_*` values.
 - SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM — use the existing authorized mail provider; keep SMTP_PASSWORD server-only. Port 587 uses STARTTLS; port 465 uses implicit TLS.
 - STRIPE_SECRET_KEY (sk_…), STRIPE_PUBLISHABLE_KEY (pk_…) — Stripe → Developers → API keys
 - STRIPE_ACCOUNT_ID (acct_…) — Stripe → Settings → Business → Account details
