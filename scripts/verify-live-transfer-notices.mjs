@@ -100,6 +100,22 @@ const BASE = [
     condition: `uncached release manifest matches current application source at ${expectedRevision || '(missing GITHUB_SHA)'}`,
   },
   {
+    id: 'ocarina-en-overview',
+    url: 'https://ocarinaspa.ca/en',
+    expectedHost: ['ocarinaspa.ca', 'www.ocarinaspa.ca'],
+    expect: (html) => /<strong>Language note:<\\/strong>/i.test(html)
+      && /account or payment workflows may still be in French/i.test(html),
+    condition: 'English landing page visibly discloses overview-only language scope',
+  },
+  {
+    id: 'ocarina-es-overview',
+    url: 'https://ocarinaspa.ca/es',
+    expectedHost: ['ocarinaspa.ca', 'www.ocarinaspa.ca'],
+    expect: (html) => /<strong>Nota sobre el idioma:<\\/strong>/i.test(html)
+      && /procesos de cuenta o pago pueden seguir en francés/i.test(html),
+    condition: 'Spanish landing page visibly discloses overview-only language scope',
+  },
+  {
     id: 'ocarina-services',
     url: 'https://ocarinaspa.ca/services',
     expectedHost: ['ocarinaspa.ca', 'www.ocarinaspa.ca'],
