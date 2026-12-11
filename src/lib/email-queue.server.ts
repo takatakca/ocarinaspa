@@ -29,8 +29,7 @@ function senderAddress() {
 }
 
 function mailbox(value: string) {
-  if (/[
-]/.test(value)) throw new Error("invalid mail header");
+  if (value.includes(String.fromCharCode(13)) || value.includes(String.fromCharCode(10))) throw new Error("invalid mail header");
   const angle = value.match(/<([^<>]+)>/);
   const address = (angle?.[1] ?? value).trim();
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(address)) throw new Error("invalid mailbox");
@@ -38,8 +37,7 @@ function mailbox(value: string) {
 }
 
 function header(value: string) {
-  if (/[
-]/.test(value)) throw new Error("invalid mail header");
+  if (value.includes(String.fromCharCode(13)) || value.includes(String.fromCharCode(10))) throw new Error("invalid mail header");
   return value;
 }
 
