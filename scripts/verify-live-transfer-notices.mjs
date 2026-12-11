@@ -43,6 +43,14 @@ const BASE = [
     url: 'https://ocarinaspa.ca/ocarina-release.json',
     expectedHost: ['ocarinaspa.ca', 'www.ocarinaspa.ca'],
     noStore: true,
+    observe: (body) => {
+      try {
+        const revision = String(JSON.parse(body)?.revision ?? '').toLowerCase();
+        return /^[a-f0-9]{40}$/.test(revision) ? revision : null;
+      } catch {
+        return null;
+      }
+    },
     expect: (body) => {
       if (!/^[a-f0-9]{40}$/.test(expectedRevision)) return false;
       try {
@@ -78,6 +86,7 @@ for (const check of BASE) {
   let reason = 'unknown';
   let status = null;
   let finalHost = null;
+  let observedRevision = null;
   try {
     const response = await fetch(check.url, {
       redirect: 'follow',
@@ -92,15 +101,18 @@ for (const check of BASE) {
       reason = `unexpected HTTP ${status}`;
     } else {
       const body = (await response.text()).replace(/(?:&nbsp;|&#160;|\u00a0)/gi, ' ');
+      observedRevision = typeof check.observe === 'function' ? check.observe(body) : null;
       const cacheOk = !check.noStore || /\bno-store\b/i.test(response.headers.get('cache-control') ?? '');
       ok = cacheOk && check.expect(body);
       reason = !cacheOk ? 'release manifest missing no-store cache policy'
-        : ok ? 'expected live content found' : `missing ${check.condition}`;
+        : ok ? 'expected live content found'
+        : observedRevision ? `revision mismatch: live ${observedRevision}, expected ${expectedRevision}`
+        : `missing ${check.condition}`;
     }
   } catch (error) {
     reason = error instanceof Error ? error.name : 'network error';
   }
-  const row = { id: check.id, url: check.url, ok, status, finalHost, reason, elapsedMs: Date.now() - started };
+  const row = { id: check.id, url: check.url, ok, status, finalHost, observedRevision, reason, elapsedMs: Date.now() - started };
   rows.push(row);
   console.log(`${ok ? 'PASS' : 'FAIL'} ${check.id}: ${reason} (${status ?? 'no HTTP response'})`);
   if (!ok) console.error(`::error title=Live transfer check failed::${check.id}: ${reason}`);
