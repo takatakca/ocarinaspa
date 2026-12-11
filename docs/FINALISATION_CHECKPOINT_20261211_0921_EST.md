@@ -38,3 +38,15 @@ Any intervening app source, dependency, config, migration or asset change remain
 No email or draft was sent; no customer lead or real order was submitted; no payment, purchase, refund, secret read/write, database migration, backup overwrite, provider reset, Coolify change, phone cutover, logout or deletion occurred.
 
 **Verdict: not 100% LIVE.** Public pages and the Node release build are healthy; the exact app source marker is documentation-only behind current main. Production database architecture, authenticated/provider acceptance, SMTP delivery, lead receipt, Coolify deployment control and MIMT approval still require authorized owner/provider access.
+
+
+## Follow-up after PR #12 merge — 2026-12-11 09:31 EST
+
+- PR [#12](https://github.com/takatakca/ocarinaspa/pull/12) merged at 09:30:46 EST; squash commit: `63018f8164896c1b0e31ec1d3e010b8458fb549c`.
+- Post-merge public monitor [#48803127104](https://github.com/takatakca/ocarinaspa/actions/runs/48803127104): **SUCCESS 7/7**. All seven checks passed: Miel apex/www; Ocarina apex/www; Ocarina release revision; Ocarina `/services`; TAKATAK `/transfert`. The revision check confirmed the live marker `99a78a03017609b66011e4cccb32de138e888355` is an ancestor of main and all later changes were documentation/monitor-only. Sanitized receipt artifact ID: `16531007438`.
+- Exact-main Node release [#48803127184](https://github.com/takatakca/ocarinaspa/actions/runs/48803127184): **SUCCESS**, including build-server revision verification and artifact packaging. Deploy job is **SKIPPED** because this workflow only supports legacy MochaHost; the actual host remains Coolify.
+- PR #10 (MIMT phone override) remains open and unapproved. The existing number has not changed.
+- Remaining runtime/owner blockers: Coolify deployment/access verification; Supabase → PostgreSQL-on-Coolify full backup/restore/schema/data/auth/RLS cutover; authenticated `/admin/qa` and Stripe/tax/Interac/cron readiness; SMTP environment and real delivery proof (no email sent); authorized Lead Inbox receipt (no controlled lead submitted); PR #10 phone/approach approval.
+- Google Drive still cannot be updated: connector is disabled by administrator and browser access requires originating browser context. GitHub notes have been updated and re-read; no Drive reconnect attempted.
+
+**Status remains NOT 100% LIVE.** Public pages and the app-source marker are verified; authenticated production infrastructure and customer-operation acceptance are not.
