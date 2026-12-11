@@ -1,9 +1,62 @@
 #!/usr/bin/env node
 // Public LIVE monitoring only. Never submits leads, emails, payments or account data.
 import { writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 
 // Exact checked-out revision for read-only production freshness proof.
 const expectedRevision = (process.env.GITHUB_SHA ?? process.env.SOURCE_COMMIT ?? '').trim().toLowerCase();
+
+// A documentation-only commit does not change the deployed application bundle.
+// Accept an older live marker only when it is an ancestor and every intervening
+// file is non-runtime documentation or this public monitor's own infrastructure.
+// Any application, dependency, migration, config, or asset change remains a hard FAIL.
+function isNonApplicationPath(path) {
+  return path === 'WORKLOG.md'
+    || path.startsWith('docs/') && path.endsWith('.md')
+    || path === '.github/workflows/live-transfer-notices.yml'
+    || path === 'scripts/verify-live-transfer-notices.mjs';
+}
+
+function assessLiveRevision(body) {
+  let liveRevision = null;
+  try {
+    const value = String(JSON.parse(body)?.revision ?? '').toLowerCase();
+    if (/^[a-f0-9]{40}$/.test(value)) liveRevision = value;
+  } catch {
+    // Handled as a failed release marker below.
+  }
+  if (!liveRevision) return { ok: false, observedRevision: null, reason: 'release manifest missing a valid 40-character revision' };
+  if (!/^[a-f0-9]{40}$/.test(expectedRevision)) {
+    return { ok: false, observedRevision: liveRevision, reason: 'monitor has no valid expected GitHub revision' };
+  }
+  if (liveRevision === expectedRevision) {
+    return { ok: true, observedRevision: liveRevision, reason: 'exact source revision match' };
+  }
+  try {
+    execFileSync('git', ['merge-base', '--is-ancestor', liveRevision, expectedRevision], { stdio: 'ignore' });
+    const changedPaths = execFileSync('git', ['diff', '--name-only', `${liveRevision}..${expectedRevision}`], { encoding: 'utf8' })
+      .split(/\r?\n/).filter(Boolean);
+    if (changedPaths.length > 0 && changedPaths.every(isNonApplicationPath)) {
+      return {
+        ok: true,
+        observedRevision: liveRevision,
+        reason: `application source unchanged since live revision ${liveRevision}; later commits are documentation/monitor-only: ${changedPaths.join(', ')}`,
+      };
+    }
+    const applicationPaths = changedPaths.filter((path) => !isNonApplicationPath(path));
+    return {
+      ok: false,
+      observedRevision: liveRevision,
+      reason: `application revision mismatch: live ${liveRevision}, expected ${expectedRevision}; changed application paths: ${applicationPaths.join(', ') || '(none; revision history differs)'}`,
+    };
+  } catch {
+    return {
+      ok: false,
+      observedRevision: liveRevision,
+      reason: `revision comparison unavailable: live ${liveRevision} is not a known ancestor of expected ${expectedRevision} or Git history is incomplete`,
+    };
+  }
+}
 
 const BASE = [
   {
@@ -43,23 +96,8 @@ const BASE = [
     url: 'https://ocarinaspa.ca/ocarina-release.json',
     expectedHost: ['ocarinaspa.ca', 'www.ocarinaspa.ca'],
     noStore: true,
-    observe: (body) => {
-      try {
-        const revision = String(JSON.parse(body)?.revision ?? '').toLowerCase();
-        return /^[a-f0-9]{40}$/.test(revision) ? revision : null;
-      } catch {
-        return null;
-      }
-    },
-    expect: (body) => {
-      if (!/^[a-f0-9]{40}$/.test(expectedRevision)) return false;
-      try {
-        return JSON.parse(body)?.revision === expectedRevision;
-      } catch {
-        return false;
-      }
-    },
-    condition: `uncached release manifest matches source revision ${expectedRevision || '(missing GITHUB_SHA)'}`,
+    assess: assessLiveRevision,
+    condition: `uncached release manifest matches current application source at ${expectedRevision || '(missing GITHUB_SHA)'}`,
   },
   {
     id: 'ocarina-services',
@@ -101,13 +139,13 @@ for (const check of BASE) {
       reason = `unexpected HTTP ${status}`;
     } else {
       const body = (await response.text()).replace(/(?:&nbsp;|&#160;|\u00a0)/gi, ' ');
-      observedRevision = typeof check.observe === 'function' ? check.observe(body) : null;
       const cacheOk = !check.noStore || /\bno-store\b/i.test(response.headers.get('cache-control') ?? '');
-      ok = cacheOk && check.expect(body);
-      reason = !cacheOk ? 'release manifest missing no-store cache policy'
-        : ok ? 'expected live content found'
-        : observedRevision ? `revision mismatch: live ${observedRevision}, expected ${expectedRevision}`
-        : `missing ${check.condition}`;
+      const assessment = typeof check.assess === 'function'
+        ? check.assess(body)
+        : { ok: check.expect(body), observedRevision: null, reason: 'expected live content found' };
+      observedRevision = assessment.observedRevision ?? null;
+      ok = cacheOk && assessment.ok;
+      reason = !cacheOk ? 'release manifest missing no-store cache policy' : assessment.reason;
     }
   } catch (error) {
     reason = error instanceof Error ? error.name : 'network error';
@@ -119,7 +157,7 @@ for (const check of BASE) {
 }
 
 const checkedAt = new Date().toISOString();
-const report = { checkedAt, scope: 'public HTTP/content plus exact uncached Ocarina source revision; no lead, payment, database or provider certification', checks: rows };
+const report = { checkedAt, scope: 'public HTTP/content plus exact or documentation-only-equivalent uncached Ocarina source revision; no lead, payment, database or provider certification', checks: rows };
 await writeFile('live-transfer-report.json', JSON.stringify(report, null, 2) + '\n', 'utf8');
 if (process.env.GITHUB_STEP_SUMMARY) {
   const summary = [
