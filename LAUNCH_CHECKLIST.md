@@ -205,7 +205,9 @@ The webhook now reconciles `charge.refunded`: it records refunded cents on the l
 
 The Ocarina admin still does **not** originate refunds itself. Process refunds and credit notes from Stripe Dashboard until a dedicated authenticated refund UI is designed and tested. Stripe credit notes remain the accounting mechanism for adjusting finalized invoices. Verify one test refund before live.
 
-## 14. Language scope — BLOCKER IF MARKETED AS FULLY TRILINGUAL
+## 14. Language scope — overview-only (BLOCKER IF MARKETED AS FULLY TRILINGUAL)
+
+**Current safe posture — 2026-12-11:** `/en` and `/es` are explicitly labelled as overview pages in the language selector and on each landing page. Their service request forms are translated, but some legal, account, invoice and payment flows may remain in French. This fulfils the checklist's overview-only alternative; it does **not** certify full route-by-route localization. Do not market the whole site as fully English/Spanish until every customer and legal route is translated and tested.
 
 `/en` and `/es` are language landing pages, but the entire application is not yet localized route-by-route. The language dropdown must not be represented as a complete translator until invoice, diagnostic, survey, legal/privacy and all service flows are actually localized. Either complete full i18n before launch or label EN/ES as language assistance/overview pages.
 
