@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const source = (file: string) => readFileSync(resolve("src", file), "utf8");
+const rootSource = (file: string) => readFileSync(resolve(file), "utf8");
 
 describe("language scope is disclosed honestly", () => {
   it("labels the English and Spanish selector options as overviews", () => {
@@ -24,6 +25,16 @@ describe("language scope is disclosed honestly", () => {
     expect(page).toContain("Nota sobre el idioma:");
     expect(page).toContain("procesos de cuenta o pago pueden seguir en francés");
     expect(page).toContain("Resumen en español de los servicios móviles");
+  });
+
+  it("monitors the two production language overviews for their scope notes", () => {
+    const monitor = rootSource("scripts/verify-live-transfer-notices.mjs");
+    expect(monitor).toContain("id: 'ocarina-en-overview'");
+    expect(monitor).toContain("url: 'https://ocarinaspa.ca/en'");
+    expect(monitor).toContain("id: 'ocarina-es-overview'");
+    expect(monitor).toContain("url: 'https://ocarinaspa.ca/es'");
+    expect(monitor).toContain("Language note:");
+    expect(monitor).toContain("Nota sobre el idioma:");
   });
 
   it("does not describe generated technician artwork as a real Ocarina employee", () => {
