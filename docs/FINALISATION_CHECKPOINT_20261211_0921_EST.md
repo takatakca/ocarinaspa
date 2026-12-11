@@ -50,3 +50,16 @@ No email or draft was sent; no customer lead or real order was submitted; no pay
 - Google Drive still cannot be updated: connector is disabled by administrator and browser access requires originating browser context. GitHub notes have been updated and re-read; no Drive reconnect attempted.
 
 **Status remains NOT 100% LIVE.** Public pages and the app-source marker are verified; authenticated production infrastructure and customer-operation acceptance are not.
+
+
+## Final follow-up — PR #13 merged — 2026-12-11 09:36 EST
+
+- PR [#13](https://github.com/takatakca/ocarinaspa/pull/13) merged at 09:35:33 EST; squash commit `cd3e1584fa3e58b45c44548143cec4f5e01554c6`. Its only behavior change is truthful reporting when a public content assertion returns false; it does not weaken validation conditions.
+- PR #13 syntax check [#48803816513](https://github.com/takatakca/ocarinaspa/actions/runs/48803816513) and exact-head Node CI [#48803816385](https://github.com/takatakca/ocarinaspa/actions/runs/48803816385) both succeeded.
+- Post-merge public monitor [#48804017848](https://github.com/takatakca/ocarinaspa/actions/runs/48804017848): **7/7 PASS** — Miel Aissa apex/www, Ocarina apex/www, Ocarina release revision, `/services`, TAKATAK `/transfert`. The live app-source marker `c9cd77b5c6414a51446f4eb7fafa617c189a2d45` is an ancestor of main `cd3e1584fa3e58b45c44548143cec4f5e01554c6`; only docs/monitor paths differ. Receipt artifact: `16534435291`.
+- Exact-main Node release [#48804017903](https://github.com/takatakca/ocarinaspa/actions/runs/48804017903): **SUCCESS**, including build, server/revision verification and artifact packaging. Deployment job is skipped: only legacy MochaHost is configured by this workflow; actual production host remains Coolify.
+- PR #12 and #13 are merged; PR #10 (MIMT telephone override) remains open and unapproved. Public phone remains unchanged.
+- Remaining owner/provider blockers: authorized Coolify session/deployment proof; complete Supabase → PostgreSQL-on-Coolify migration with restorable backup + restore, schema/data/auth migration and RLS; authenticated `/admin/qa` with Stripe/webhook/tax/Interac/cron/admin acceptance; server-only SMTP env and actual sending proof (no email sent per instruction); authorized controlled Lead Inbox receipt (no customer lead written); Matt/client MIMT approval.
+- Google Drive update not possible: connector is `DISABLED_BY_ADMIN` / `NOT_AVAILABLE` and browser context is unavailable. GitHub worklog/owner actions/checkpoint were updated and re-read; no Drive reconnect attempted.
+
+**Status remains NOT 100% LIVE.** Public site/transfer checks and the current application-source revision are verified; production deployment control, data architecture and authenticated commercial acceptance remain unproven.
