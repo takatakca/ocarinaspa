@@ -100,6 +100,14 @@ const BASE = [
     condition: `uncached release manifest matches current application source at ${expectedRevision || '(missing GITHUB_SHA)'}`,
   },
   {
+    id: 'ocarina-public-phone',
+    url: 'https://ocarinaspa.ca/',
+    expectedHost: ['ocarinaspa.ca', 'www.ocarinaspa.ca'],
+    expect: (html) => /819-913-7727/.test(html)
+      && /tel:\\+18199137727/i.test(html),
+    condition: 'current public phone 819-913-7727 is visible and linked to the unchanged telephone number',
+  },
+  {
     id: 'ocarina-en-overview',
     url: 'https://ocarinaspa.ca/en',
     expectedHost: ['ocarinaspa.ca', 'www.ocarinaspa.ca'],
