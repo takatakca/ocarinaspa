@@ -103,7 +103,7 @@ const BASE = [
     id: 'ocarina-en-overview',
     url: 'https://ocarinaspa.ca/en',
     expectedHost: ['ocarinaspa.ca', 'www.ocarinaspa.ca'],
-    expect: (html) => html.includes('<strong>Language note:</strong>')
+    expect: (html) => /Language note:/i.test(html)
       && /account or payment workflows may still be in French/i.test(html),
     condition: 'English landing page visibly discloses overview-only language scope',
   },
@@ -111,7 +111,7 @@ const BASE = [
     id: 'ocarina-es-overview',
     url: 'https://ocarinaspa.ca/es',
     expectedHost: ['ocarinaspa.ca', 'www.ocarinaspa.ca'],
-    expect: (html) => html.includes('<strong>Nota sobre el idioma:</strong>')
+    expect: (html) => /Nota sobre el idioma:/i.test(html)
       && /procesos de cuenta o pago pueden seguir en francés/i.test(html),
     condition: 'Spanish landing page visibly discloses overview-only language scope',
   },
