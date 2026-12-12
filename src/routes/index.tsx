@@ -12,11 +12,12 @@ import { Phone, CheckCircle2, ClipboardCheck, AlertCircle } from "lucide-react";
 import heroTechnician from "@/assets/hero-technicien-ocarina.jpg";
 import { SITE, localBusinessSchema, faqSchema, altLinks } from "@/lib/seo";
 import { trackPhoneCall, trackQuickSubmission } from "@/lib/gtag";
+import { PUBLIC_PHONE } from "@/lib/public-phone";
 
 const FAQS = [
   { q: "Réparez-vous toutes les marques de spas ?", a: "Nous travaillons sur plusieurs grandes marques présentes au Québec. Envoyez-nous la marque et le modèle pour confirmer la compatibilité." },
   { q: "Offrez-vous le service à domicile ?", a: "Oui, notre service mobile se déplace dans nos zones desservies au Québec. Confirmez votre ville au moment de la demande." },
-  { q: "Que faire si mon spa ne chauffe plus ?", a: "Appelez-nous au 819-913-7727. C'est l'un des problèmes les plus fréquents (chauffe-eau, sonde, débit) et souvent réparable dès le premier rendez-vous." },
+  { q: "Que faire si mon spa ne chauffe plus ?", a: `Appelez-nous au ${PUBLIC_PHONE.display}. C'est l'un des problèmes les plus fréquents (chauffe-eau, sonde, débit) et souvent réparable dès le premier rendez-vous.` },
   { q: "Faites-vous l'ouverture et la fermeture de spa ?", a: "Oui, nous offrons le service saisonnier d'ouverture et de fermeture (hivernation) de spa." },
   { q: "Faites-vous l'entretien et le nettoyage de piscine ?", a: "Oui — ouverture, fermeture, nettoyage et entretien de piscine résidentielle." },
   { q: "Est-ce que vous desservez ma ville ?", a: "Nous desservons l'ensemble du Québec. Consultez la page Villes desservies pour confirmer votre municipalité." },
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/")({
   }) : ({
     meta: [
       { title: "Ocarina Spa Québec — Réparation et vente de spas" },
-      { name: "description", content: "Réparation, vente, entretien, installation, ouverture et fermeture de spas dans nos zones desservies au Québec. Service à domicile. Appelez le 819-913-7727." },
+      { name: "description", content: `Réparation, vente, entretien, installation, ouverture et fermeture de spas dans nos zones desservies au Québec. Service à domicile. Appelez le ${PUBLIC_PHONE.display}.` },
       { property: "og:title", content: "Ocarina Spa Québec — Réparation & vente de spas" },
       { property: "og:description", content: "Service mobile au Québec : réparation, vente, entretien, ouverture et fermeture de spas dans les zones desservies." },
       { property: "og:type", content: "website" },

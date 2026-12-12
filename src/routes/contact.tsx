@@ -4,12 +4,13 @@ import { ServiceRequestForm } from "@/components/ServiceRequestForm";
 import { Phone, MapPin, Clock } from "lucide-react";
 import { SITE, altLinks } from "@/lib/seo";
 import { trackPhoneCall } from "@/lib/gtag";
+import { PUBLIC_PHONE } from "@/lib/public-phone";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact — Ocarina Spa Québec | (819) 913-7727" },
-      { name: "description", content: "Contactez Ocarina Spa Québec pour tout service de spa : réparation, installation, ouverture, fermeture, entretien. Appelez le (819) 913-7727." },
+      { title: `Contact — Ocarina Spa Québec | ${PUBLIC_PHONE.paren}` },
+      { name: "description", content: `Contactez Ocarina Spa Québec pour tout service de spa : réparation, installation, ouverture, fermeture, entretien. Appelez le ${PUBLIC_PHONE.paren}.` },
       { property: "og:title", content: "Contact — Ocarina Spa Québec" },
       { property: "og:description", content: "Demandez un service de spa dans nos zones desservies au Québec. Réponse rapide." },
     ],

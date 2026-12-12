@@ -4,6 +4,7 @@ import { ServiceRequestForm } from "@/components/ServiceRequestForm";
 import { SITE, localBusinessSchema, altLinks } from "@/lib/seo";
 import { trackPhoneCall } from "@/lib/gtag";
 import { Phone, Sun, Snowflake, Droplets, Sparkles } from "lucide-react";
+import { PUBLIC_PHONE } from "@/lib/public-phone";
 
 const SERVICES = [
   { icon: Sun, title: "Ouverture de piscine", desc: "Démarrage saisonnier complet : retrait de la toile, branchements, équilibrage de l'eau." },
@@ -16,7 +17,7 @@ export const Route = createFileRoute("/piscine")({
   head: () => ({
     meta: [
       { title: "Service de piscine au Québec — Ocarina Spa" },
-      { name: "description", content: "Ouverture, fermeture, nettoyage et entretien de piscine résidentielle au Québec. Service professionnel à domicile. 819-913-7727." },
+      { name: "description", content: `Ouverture, fermeture, nettoyage et entretien de piscine résidentielle au Québec. Service professionnel à domicile. ${PUBLIC_PHONE.display}.` },
       { property: "og:title", content: "Service de piscine — Ocarina Spa Québec" },
       { property: "og:description", content: "Ouverture, fermeture, nettoyage et entretien de piscine dans les zones desservies au Québec." },
     ],

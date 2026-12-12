@@ -1,4 +1,5 @@
 import "./TakatakMigrationNotice.css";
+import { PUBLIC_PHONE } from "@/lib/public-phone";
 
 /** Optional legacy migration notice, matching the approved Miel Aissa design. */
 export function TakatakMigrationNotice() {
@@ -27,7 +28,7 @@ export function TakatakMigrationNotice() {
           <a href="/services">Consulter les services Ocarina Spa</a>
           <p>
             Vous avez besoin d&apos;une réparation urgente de spa ? Appelez Ocarina Spa au{' '}
-            <a href="tel:+18199137727">819-913-7727</a>.
+            <a href={`tel:${PUBLIC_PHONE.tel}`}>{PUBLIC_PHONE.display}</a>.
           </p>
         </div>
       </section>
