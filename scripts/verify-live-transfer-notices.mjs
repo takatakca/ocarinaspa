@@ -101,7 +101,7 @@ const BASE = [
   },
   {
     id: 'ocarina-public-phone',
-    url: 'https://ocarinaspa.ca/',
+    url: 'https://ocarinaspa.ca/contact',
     expectedHost: ['ocarinaspa.ca', 'www.ocarinaspa.ca'],
     expect: (html) => /819-913-7727/.test(html)
       && /tel:\\+18199137727/i.test(html),
