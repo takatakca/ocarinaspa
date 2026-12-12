@@ -5,12 +5,13 @@ import { SITE, localBusinessSchema, altLinks } from "@/lib/seo";
 import { trackPhoneCall } from "@/lib/gtag";
 import card from "@/assets/ocarina-card.jpg";
 import { Phone } from "lucide-react";
+import { PUBLIC_PHONE } from "@/lib/public-phone";
 
 export const Route = createFileRoute("/vente-spas")({
   head: () => ({
     meta: [
       { title: "Vente de spas au Québec — Ocarina Spa" },
-      { name: "description", content: "Vente de spas neufs et accessoires au Québec. Conseil personnalisé, livraison et installation. Appelez le 819-913-7727." },
+      { name: "description", content: `Vente de spas neufs et accessoires au Québec. Conseil personnalisé, livraison et installation. Appelez le ${PUBLIC_PHONE.display}.` },
       { property: "og:title", content: "Vente de spas — Ocarina Spa Québec" },
       { property: "og:description", content: "Spas neufs, accessoires, livraison et installation dans les zones desservies au Québec." },
     ],
