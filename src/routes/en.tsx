@@ -10,7 +10,7 @@ export const Route = createFileRoute("/en")({
   head: () => ({
     meta: [
       { title: "Hot Tub Repair & Spa Service in Quebec — Ocarina Spa" },
-      { name: "description", content: "Professional mobile hot tub and spa service in supported Quebec areas: repair, maintenance, installation, opening and closing. Call 819-913-7727 to confirm availability." },
+      { name: "description", content: "English overview of Ocarina Spa mobile hot tub services in supported Quebec areas. Some legal and account workflows remain in French." },
       { property: "og:title", content: "Ocarina Spa — Hot tub & spa service in Quebec" },
       { property: "og:description", content: "Mobile hot tub repair and maintenance in supported Quebec areas." },
       { property: "og:locale", content: "en_CA" },
@@ -35,6 +35,9 @@ export const Route = createFileRoute("/en")({
             <p className="mt-5 text-muted-foreground">
               Ocarina Spa offers professional mobile service for hot tubs, spas and pools in supported Quebec areas — repair, maintenance, installation, opening and closing. Call to confirm availability for your address.
             </p>
+            <p role="note" className="mt-4 rounded-lg border border-border bg-background p-3 text-sm text-muted-foreground">
+              <strong>Language note:</strong> This page and its service request form are available in English. Some other pages, legal information, and account or payment workflows may still be in French. Contact our team if you need help.
+            </p>
             <a href={`tel:${SITE.phoneTel}`} onClick={trackPhoneCall} className="mt-6 inline-flex items-center gap-2 bg-brand text-brand-foreground px-6 py-3.5 rounded-md font-semibold text-lg">
               <Phone className="w-5 h-5" /> Call {SITE.phone}
             </a>
@@ -49,7 +52,7 @@ export const Route = createFileRoute("/en")({
               <Link to="/" className="text-brand hover:underline">Version française →</Link>
             </p>
           </div>
-          <img src={technician} alt="Ocarina Spa technician servicing an outdoor hot tub" className="rounded-2xl shadow-2xl" />
+          <img src={technician} alt="Illustration of a technician servicing an outdoor hot tub" className="rounded-2xl shadow-2xl" />
         </div>
       </section>
       <section className="container mx-auto px-4 py-16 max-w-2xl">

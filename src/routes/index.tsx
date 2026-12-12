@@ -102,7 +102,7 @@ function Index() {
               <div className="absolute -inset-1 rounded-[2.5rem] bg-gradient-to-br from-glow via-brand to-gold opacity-60 blur-md" />
               <img
                 src={heroTechnician}
-                alt="Technicien Ocarina Spa en uniforme réparant un pack électronique de spa en hiver au Québec"
+                alt="Illustration d’un technicien travaillant sur le bloc électronique d’un spa en hiver au Québec"
                 width={1600}
                 height={1067}
                 className="relative w-full aspect-[4/5] rounded-[2.5rem] object-cover"

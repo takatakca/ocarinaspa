@@ -17,7 +17,7 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [languagesOpen, setLanguagesOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const currentLanguage = pathname === "/en" ? "EN" : pathname === "/es" ? "ES" : "FR";
+  const currentLanguage = pathname === "/en" ? "EN · overview" : pathname === "/es" ? "ES · resumen" : "FR";
 
   return (
     <header className="sticky top-0 z-40 bg-background/95 backdrop-blur border-b border-border">
@@ -42,10 +42,10 @@ export function Header() {
               <Languages className="h-4 w-4" /> {currentLanguage} <ChevronDown className="h-3.5 w-3.5" />
             </button>
             {languagesOpen && (
-              <div role="menu" className="absolute right-0 mt-2 min-w-40 overflow-hidden rounded-lg border border-border bg-background shadow-xl">
+              <div role="menu" className="absolute right-0 mt-2 min-w-52 overflow-hidden rounded-lg border border-border bg-background shadow-xl">
                 <Link to="/" onClick={() => setLanguagesOpen(false)} className="block px-4 py-2.5 text-sm hover:bg-surface">Français</Link>
-                <Link to="/en" onClick={() => setLanguagesOpen(false)} className="block px-4 py-2.5 text-sm hover:bg-surface">English</Link>
-                <Link to="/es" onClick={() => setLanguagesOpen(false)} className="block px-4 py-2.5 text-sm hover:bg-surface">Español</Link>
+                <Link to="/en" onClick={() => setLanguagesOpen(false)} className="block px-4 py-2.5 text-sm hover:bg-surface">English overview</Link>
+                <Link to="/es" onClick={() => setLanguagesOpen(false)} className="block px-4 py-2.5 text-sm hover:bg-surface">Español (resumen)</Link>
               </div>
             )}
           </div>
@@ -67,6 +67,7 @@ export function Header() {
                 <Link to="/en" onClick={() => setOpen(false)} className="rounded border border-border px-2 py-2 text-center text-sm hover:bg-surface">EN</Link>
                 <Link to="/es" onClick={() => setOpen(false)} className="rounded border border-border px-2 py-2 text-center text-sm hover:bg-surface">ES</Link>
               </div>
+              <p className="mt-2 px-2 text-xs text-muted-foreground">EN/ES : aperçus linguistiques; certains parcours restent en français.</p>
             </div>
             <a href={`tel:${SITE.phoneTel}`} onClick={trackPhoneCall} className="sm:hidden mt-3 inline-flex items-center justify-center gap-2 bg-brand text-brand-foreground px-4 py-3 rounded-md font-semibold"><Phone className="w-4 h-4" /> {SITE.phone}</a>
           </nav>

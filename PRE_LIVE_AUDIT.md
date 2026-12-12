@@ -121,6 +121,10 @@ The code can queue through `enqueue_email` when that infrastructure exists and p
 
 The current technician hero is a generated asset, not a verified photograph of an Ocarina Spa employee. If the release standard is “real human/company visual”, replace the generated technician/service imagery with actual staff/job-site photography before launch. Code cannot make a synthetic person authentic.
 
+### LANGUAGE SCOPE — OVERVIEW-ONLY POSTURE APPLIED 2026-12-11 (FULL I18N STILL OPEN IF REQUIRED)
+
+The EN and ES landing pages and language selector now disclose that these are overview pages, and warn that some legal/account/payment workflows remain in French. The service-request form is translated in both languages. This implements the audit's non-misleading overview-only alternative; it is not route-by-route full-site localization.
+
 ### BLOCKER 10 — FR / EN / ES scope
 
 The header has FR/EN/ES and `/en` + `/es` landing pages, but this is **not yet a complete route-by-route translation system**. Invoice, diagnostic, survey, privacy/legal and service flows are not fully localized. Either complete full i18n or present EN/ES as assistance/overview pages rather than a full-site translator.
