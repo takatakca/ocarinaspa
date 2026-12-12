@@ -3,6 +3,7 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { trackFormSubmit } from "@/lib/gtag";
+import { PUBLIC_PHONE } from "@/lib/public-phone";
 
 export type ServiceRequestLocale = "fr" | "en" | "es";
 
@@ -56,7 +57,7 @@ const COPY = {
     consent: "J'accepte d'être contacté par Ocarina Spa au sujet de ma demande.",
     privacy: "Politique de confidentialité", choose: "Choisir...", submit: "Envoyer ma demande", submitting: "Envoi en cours...",
     validation: "Veuillez vérifier les champs obligatoires.", success: "Demande envoyée ! Nous vous contactons rapidement.",
-    error: "Une erreur est survenue. Appelez-nous au 819-913-7727.",
+    error: `Une erreur est survenue. Appelez-nous au ${PUBLIC_PHONE.display}.`,
   },
   en: {
     title: "Service request",
@@ -72,7 +73,7 @@ const COPY = {
     consent: "I agree to be contacted by Ocarina Spa about my request.",
     privacy: "Privacy policy", choose: "Choose...", submit: "Send my request", submitting: "Sending...",
     validation: "Please check the required fields.", success: "Request sent! We will contact you shortly.",
-    error: "Something went wrong. Call us at 819-913-7727.",
+    error: `Something went wrong. Call us at ${PUBLIC_PHONE.display}.`,
   },
   es: {
     title: "Solicitud de servicio",
@@ -88,7 +89,7 @@ const COPY = {
     consent: "Acepto que Ocarina Spa se comunique conmigo sobre mi solicitud.",
     privacy: "Política de privacidad", choose: "Elegir...", submit: "Enviar mi solicitud", submitting: "Enviando...",
     validation: "Revise los campos obligatorios.", success: "¡Solicitud enviada! Nos comunicaremos con usted pronto.",
-    error: "Ocurrió un error. Llámenos al 819-913-7727.",
+    error: `Ocurrió un error. Llámenos al ${PUBLIC_PHONE.display}.`,
   },
 } as const;
 
