@@ -170,3 +170,9 @@ Updated 2026-10-29. Hands-on checklist for the hosting move (MochaHost → Cooli
 - docs/OWNER_ACTIONS.md in each repo and this main file
 
 When you finish an OWNER item, tell the agent its number (for example “O-02 done”); the agent then does the CLAUDE items waiting on it and updates this file.
+
+## Archive — notes initiales de préparation PR #14 (historique)
+
+> **Étape de preuve LIVE — 2026-12-11 09:44 EST · ChatGPT :** le build Node exact PR #14 a réussi (#48858764067) et le workflow de notice a réussi les variantes sans notice/avec notice/avec drapeau Coolify manquant (#48858764197, serveur final encore en cours à cet instant). Pour éviter toute confusion « fusion ≠ LIVE », le moniteur public est étendu pour vérifier les pages /en et /es et exiger que chacune affiche son avertissement de portée linguistique; les résultats resteront rouges tant que Coolify ne sert pas réellement la nouvelle copie. Ces vérifications sont des GET publics, sans données client ni soumission. Google Drive reste DISABLED_BY_ADMIN / NOT_AVAILABLE, sans action possible.
+
+> **Point d'étape — 2026-12-11 09:42 EST · ChatGPT :** les changements sont appliqués à la branche `fix/language-scope-honesty-20261211`, pas sur la production. Le sélecteur nomme maintenant les choix English overview et Español (resumen); les deux pages affichent une note de périmètre; les textes alternatifs de l'illustration synthétique évitent de l'identifier comme un employé; la checklist et l'audit pré-live documentent ce choix; un test unitaire vérifie les libellés. Diff attendu : Header, routes /en et /es, alt du hero, checklist/audit et test. Aucun changement backend, paiement, lead, courriel, secret ou configuration hébergeur. CI exacte non encore passée. Drive est toujours désactivé par l'administrateur; aucun write ni reconnect effectué.
