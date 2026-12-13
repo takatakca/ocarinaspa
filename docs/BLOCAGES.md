@@ -16,6 +16,10 @@ Aucune réponse de Matt trouvée depuis le 2026-12-10 à 10 h 47, ni sur l'appro
 
 Remarque : le journal d'une autre session mentionne une « autorité opérateur permanente » pour les fusions, déploiements et migrations. Pour Ocarina, cette session-ci applique l'ordre de Taktak : aucune fusion, aucun déploiement, aucun envoi.
 
+## Points de contrôle
+
+- **2026-12-13, 02 h 15 HNE (Taktak)** : rien n'a changé depuis le 2026-12-12 à 19 h 31. `main` est toujours à `1cbb4e9`. La PR #16 est ouverte, non fusionnée et à jour avec `main`. Aucune nouvelle PR ni issue. Le moniteur planifié du 2026-12-12 à 21 h 02 HNE a réussi. Aucune décision ni note de Matt sur Ocarina dans GitHub, dans Drive (journal en direct, journal du 2026-12-13, fiche MIMT, fichier de coordination) ni dans la boîte courriel. Blocages inchangés. Aucune fusion, aucun déploiement, aucun envoi.
+
 ## Blocages ouverts
 
 | Depuis | Blocage | Qui débloque | État |
