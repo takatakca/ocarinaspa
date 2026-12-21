@@ -179,7 +179,11 @@ for (const check of BASE) {
       reason = !cacheOk ? 'release manifest missing no-store cache policy' : assessment.reason;
     }
   } catch (error) {
-    reason = error instanceof Error ? error.name : 'network error';
+    const name = error instanceof Error && /^(?:TypeError|Error|AbortError|TimeoutError)$/.test(error.name) ? error.name : 'network error';
+    const code = error?.cause?.code ?? error?.code;
+    // Report only known transport codes, never raw messages, URLs or credentials.
+    const known = /^(?:EAI_AGAIN|ENOTFOUND|ECONNRESET|ECONNREFUSED|ETIMEDOUT|EHOSTUNREACH|ENETUNREACH|UND_ERR_CONNECT_TIMEOUT|UND_ERR_HEADERS_TIMEOUT|UND_ERR_BODY_TIMEOUT|UND_ERR_SOCKET|CERT_HAS_EXPIRED|UNABLE_TO_VERIFY_LEAF_SIGNATURE|ERR_TLS_CERT_ALTNAME_INVALID)$/;
+    reason = typeof code === 'string' && known.test(code) ? `${name} (${code})` : name;
   }
   const row = { id: check.id, url: check.url, ok, status, finalHost, observedRevision, reason, elapsedMs: Date.now() - started };
   rows.push(row);
