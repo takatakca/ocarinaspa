@@ -1,5 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+type InvoicePaymentsApi = {
+  invoicePayments: {
+    list(params: unknown): Promise<{ data?: { invoice?: string | { id?: string } | null }[] }>;
+  };
+};
+
 export const Route = createFileRoute("/api/public/stripe-webhook")({
   server: {
     handlers: {
@@ -22,39 +28,36 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
         }
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        const objectId = (event.data.object as any)?.id ?? null;
+        const objectId = (event.data.object as { id?: string })?.id ?? null;
 
         // Claim this event ID exactly once. Stripe may retry the same event.
-        const { error: claimErr } = await supabaseAdmin
-          .from("stripe_webhook_events" as any)
-          .insert({
-            event_id: event.id,
-            event_type: event.type,
-            stripe_object_id: objectId,
-            status: "processing",
-          } as any);
+        const { error: claimErr } = await supabaseAdmin.from("stripe_webhook_events").insert({
+          event_id: event.id,
+          event_type: event.type,
+          stripe_object_id: objectId,
+          status: "processing",
+        });
         if (claimErr) {
           if (/duplicate|unique/i.test(claimErr.message)) {
             const { data: existing, error: existingErr } = await supabaseAdmin
-              .from("stripe_webhook_events" as any)
+              .from("stripe_webhook_events")
               .select("status, received_at")
               .eq("event_id", event.id)
               .maybeSingle();
             if (existingErr) return new Response("Ledger error", { status: 500 });
-            if ((existing as any)?.status === "processed")
-              return new Response("ok", { status: 200 });
-            const processingSince = Date.parse((existing as any)?.received_at ?? "");
+            if (existing?.status === "processed") return new Response("ok", { status: 200 });
+            const processingSince = Date.parse(existing?.received_at ?? "");
             const staleProcessing =
-              (existing as any)?.status === "processing" &&
+              existing?.status === "processing" &&
               Number.isFinite(processingSince) &&
               Date.now() - processingSince > 2 * 60 * 1000;
-            if ((existing as any)?.status === "processing" && !staleProcessing) {
+            if (existing?.status === "processing" && !staleProcessing) {
               return new Response("Already processing", { status: 409 });
             }
-            const reclaimable = (existing as any)?.status === "failed" || staleProcessing;
+            const reclaimable = existing?.status === "failed" || staleProcessing;
             if (!reclaimable) return new Response("Retry later", { status: 500 });
             const { data: reclaimed, error: reclaimErr } = await supabaseAdmin
-              .from("stripe_webhook_events" as any)
+              .from("stripe_webhook_events")
               .update({
                 status: "processing",
                 received_at: new Date().toISOString(),
@@ -62,7 +65,7 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
                 error_message: null,
               })
               .eq("event_id", event.id)
-              .eq("status", (existing as any).status)
+              .eq("status", existing.status)
               .select("event_id")
               .maybeSingle();
             if (reclaimErr || !reclaimed) return new Response("Retry later", { status: 500 });
@@ -79,8 +82,8 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
             const charge = event.data.object as import("stripe").Stripe.Charge;
             const currentCharge = await stripe.charges.retrieve(charge.id);
             let invoiceId =
-              typeof (currentCharge as any).invoice === "string"
-                ? (currentCharge as any).invoice
+              typeof (currentCharge as { invoice?: unknown }).invoice === "string"
+                ? (currentCharge as unknown as { invoice: string }).invoice
                 : null;
 
             // Newer Stripe invoice/payment APIs can associate the invoice through InvoicePayment
@@ -91,11 +94,13 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
                   ? currentCharge.payment_intent
                   : currentCharge.payment_intent.id;
               try {
-                const payments = await (stripe as any).invoicePayments.list({
+                const payments = await (
+                  stripe as unknown as InvoicePaymentsApi
+                ).invoicePayments.list({
                   payment: { type: "payment_intent", payment_intent: paymentIntentId },
                   limit: 10,
                 });
-                const matched = payments?.data?.find((p: any) => p?.invoice);
+                const matched = payments?.data?.find((p) => p?.invoice);
                 invoiceId =
                   typeof matched?.invoice === "string"
                     ? matched.invoice
@@ -110,26 +115,26 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
               const fullRefund = refundedCents >= currentCharge.amount;
               const refundStatus = fullRefund ? "full" : refundedCents > 0 ? "partial" : null;
               const { error: refundUpdateErr } = await supabaseAdmin
-                .from("stripe_invoices" as any)
+                .from("stripe_invoices")
                 .update({
                   refunded_cents: refundedCents,
                   refund_status: refundStatus,
                   refunded_at: refundedCents > 0 ? new Date().toISOString() : null,
-                } as any)
+                })
                 .eq("stripe_invoice_id", invoiceId);
               if (refundUpdateErr) throw refundUpdateErr;
 
               if (fullRefund) {
                 // A fully refunded sale cannot keep an unused promotional reward active.
                 await supabaseAdmin
-                  .from("customer_credits" as any)
-                  .update({ status: "cancelled", updated_at: new Date().toISOString() } as any)
+                  .from("customer_credits")
+                  .update({ status: "cancelled", updated_at: new Date().toISOString() })
                   .eq("stripe_invoice_id", invoiceId)
                   .in("status", ["active", "reserved"]);
               } else if (refundedCents > 0) {
                 // Partial refunds need a human decision about the reward amount. Keep the
                 // financial action explicit instead of guessing a business policy.
-                await supabaseAdmin.from("automation_tasks" as any).upsert(
+                await supabaseAdmin.from("automation_tasks").upsert(
                   {
                     task_type: "refund_credit_review",
                     idempotency_key: `refund-credit-review:${invoiceId}:${currentCharge.id}:${refundedCents}`,
@@ -140,7 +145,7 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
                       chargeId: currentCharge.id,
                       refundedCents,
                     },
-                  } as any,
+                  },
                   { onConflict: "idempotency_key", ignoreDuplicates: true },
                 );
               }
@@ -190,8 +195,8 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
 
             const paidAtEpoch = invoice.status_transitions?.paid_at;
             const isPaid = invoice.status === "paid";
-            const existingMethod = (local as any)?.payment_method as string | null | undefined;
-            const interacWasActuallyReceived = Boolean((local as any)?.interac_received_at);
+            const existingMethod = local?.payment_method as string | null | undefined;
+            const interacWasActuallyReceived = Boolean(local?.interac_received_at);
             const paymentMethod = isPaid
               ? interacWasActuallyReceived
                 ? "interac"
@@ -204,10 +209,10 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
                 typeof invoice.customer === "string" ? invoice.customer : (customer?.id ?? null),
               invoice_number: invoice.number ?? null,
               // Preserve known local profile fields if Stripe doesn't include them in this event/object.
-              customer_name: customer?.name ?? (local as any)?.customer_name ?? null,
+              customer_name: customer?.name ?? local?.customer_name ?? null,
               customer_email:
-                customer?.email ?? invoice.customer_email ?? (local as any)?.customer_email ?? null,
-              customer_phone: customer?.phone ?? (local as any)?.customer_phone ?? null,
+                customer?.email ?? invoice.customer_email ?? local?.customer_email ?? null,
+              customer_phone: customer?.phone ?? local?.customer_phone ?? null,
               description: invoice.description ?? null,
               amount_cents: invoice.amount_due ?? 0,
               currency: invoice.currency ?? "cad",
@@ -254,7 +259,7 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
             ) {
               const followupKey = `post-payment:${invoice.id}`;
               const { data: followupTask, error: followupClaimErr } = await supabaseAdmin
-                .from("automation_tasks" as any)
+                .from("automation_tasks")
                 .insert({
                   task_type: "post_payment_followup",
                   idempotency_key: followupKey,
@@ -266,7 +271,7 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
                     customerEmail: customer?.email ?? invoice.customer_email ?? null,
                     customerName: customer?.name ?? null,
                   },
-                } as any)
+                })
                 .select("id")
                 .maybeSingle();
 
@@ -315,7 +320,7 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
                 }
 
                 await supabaseAdmin
-                  .from("automation_tasks" as any)
+                  .from("automation_tasks")
                   .update({
                     status: deliveryStatus,
                     output: {
@@ -324,8 +329,8 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
                     },
                     error_message: deliveryError?.slice(0, 2000) ?? null,
                     completed_at: deliveryStatus === "completed" ? new Date().toISOString() : null,
-                  } as any)
-                  .eq("id", (followupTask as any).id);
+                  })
+                  .eq("id", followupTask.id);
 
                 await appendBusinessEvent({
                   entityType: "invoice",
@@ -348,7 +353,7 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
           }
 
           await supabaseAdmin
-            .from("stripe_webhook_events" as any)
+            .from("stripe_webhook_events")
             .update({
               status: "processed",
               processed_at: new Date().toISOString(),
@@ -360,7 +365,7 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
           const message = err instanceof Error ? err.message : String(err);
           console.error("[stripe-webhook] processing error", err);
           await supabaseAdmin
-            .from("stripe_webhook_events" as any)
+            .from("stripe_webhook_events")
             .update({
               status: "failed",
               processed_at: new Date().toISOString(),

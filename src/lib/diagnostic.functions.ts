@@ -110,7 +110,7 @@ export const submitDiagnosticLead = createServerFn({ method: "POST" })
         payload: { urgency: result.urgency, recommendCall: result.recommendCall },
       });
       if (result.recommendCall || result.urgency === "haute") {
-        await supabaseAdmin.from("automation_tasks" as any).upsert(
+        await supabaseAdmin.from("automation_tasks").upsert(
           {
             task_type: "diagnostic_followup",
             idempotency_key: `diagnostic-followup:${inserted.id}`,
@@ -125,7 +125,7 @@ export const submitDiagnosticLead = createServerFn({ method: "POST" })
               brand: data.brand,
               urgency: result.urgency,
             },
-          } as any,
+          },
           { onConflict: "idempotency_key", ignoreDuplicates: true },
         );
       }
@@ -139,7 +139,7 @@ export const submitDiagnosticLead = createServerFn({ method: "POST" })
         actorType: "automation",
         payload: { message: message.slice(0, 300) },
       });
-      await supabaseAdmin.from("automation_tasks" as any).upsert(
+      await supabaseAdmin.from("automation_tasks").upsert(
         {
           task_type: "diagnostic_followup",
           idempotency_key: `diagnostic-followup:${inserted.id}`,
@@ -154,7 +154,7 @@ export const submitDiagnosticLead = createServerFn({ method: "POST" })
             brand: data.brand,
           },
           error_message: message.slice(0, 2000),
-        } as any,
+        },
         { onConflict: "idempotency_key", ignoreDuplicates: false },
       );
       return {

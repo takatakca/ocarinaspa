@@ -81,31 +81,28 @@ export const getSystemStatus = createServerFn({ method: "GET" })
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const checks = await Promise.all([
+        supabaseAdmin.from("business_events").select("id", { head: true, count: "exact" }).limit(1),
         supabaseAdmin
-          .from("business_events" as any)
-          .select("id", { head: true, count: "exact" })
-          .limit(1),
-        supabaseAdmin
-          .from("stripe_webhook_events" as any)
+          .from("stripe_webhook_events")
           .select("event_id", { head: true, count: "exact" })
           .limit(1),
         supabaseAdmin
-          .from("payment_experience_tokens" as any)
+          .from("payment_experience_tokens")
           .select("id", { head: true, count: "exact" })
           .limit(1),
         supabaseAdmin
-          .from("automation_tasks" as any)
+          .from("automation_tasks")
           .select("id", { head: true, count: "exact" })
           .limit(1),
       ]);
       hardeningMigrationApplied = checks.every((r) => !r.error);
       const creditCheck = await supabaseAdmin
-        .from("customer_credits" as any)
+        .from("customer_credits")
         .select("id,reserved_at,reserved_request_id", { head: true, count: "exact" })
         .limit(1);
       creditRedemptionMigrationApplied = !creditCheck.error;
       const refundCheck = await supabaseAdmin
-        .from("stripe_invoices" as any)
+        .from("stripe_invoices")
         .select("id,refunded_cents,refund_status,refunded_at", { head: true, count: "exact" })
         .limit(1);
       refundReconciliationMigrationApplied = !refundCheck.error;

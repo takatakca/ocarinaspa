@@ -86,7 +86,7 @@ export const Route = createFileRoute("/api/public/service-request")({
           console.error("Email dispatch failed (non-blocking)", e);
           if (id) {
             const message = e instanceof Error ? e.message : String(e);
-            await supabaseAdmin.from("automation_tasks" as any).upsert(
+            await supabaseAdmin.from("automation_tasks").upsert(
               {
                 task_type: "service_request_delivery",
                 idempotency_key: `service-request-delivery:${id}`,
@@ -101,7 +101,7 @@ export const Route = createFileRoute("/api/public/service-request")({
                   serviceType: data.service_type,
                 },
                 error_message: message.slice(0, 2000),
-              } as any,
+              },
               { onConflict: "idempotency_key", ignoreDuplicates: false },
             );
             const { appendBusinessEvent } = await import("@/lib/business-events.server");

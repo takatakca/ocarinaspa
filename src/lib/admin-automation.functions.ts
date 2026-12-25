@@ -6,8 +6,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import type { Json } from "@/integrations/supabase/types";
 
-async function assertAdmin(context: { supabase: any; userId: string }) {
+async function assertAdmin(context: { supabase: SupabaseClient<Database>; userId: string }) {
   const { data, error } = await context.supabase.rpc("has_role", {
     _user_id: context.userId,
     _role: "admin",
@@ -32,13 +35,15 @@ const InvoiceDraft = z.object({
 
 type InvoiceDraftType = z.infer<typeof InvoiceDraft>;
 
+export type TaskPayload = { [key: string]: Json | undefined };
+
 export type AutomationTask = {
   id: string;
   task_type: string;
   status: string;
   instruction: string | null;
-  input: any;
-  output: any;
+  input: TaskPayload | null;
+  output: TaskPayload | null;
   error_message: string | null;
   created_at: string;
   approved_at: string | null;
@@ -64,14 +69,14 @@ export const draftInvoiceAutomation = createServerFn({ method: "POST" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: task, error } = await supabaseAdmin
-      .from("automation_tasks" as any)
+      .from("automation_tasks")
       .insert({
         task_type: "create_stripe_invoice",
         status,
         requested_by: context.userId,
         instruction,
         input: { ...parsed, missingFields },
-      } as any)
+      })
       .select(
         "id, task_type, status, instruction, input, output, error_message, created_at, approved_at, completed_at",
       )
@@ -81,7 +86,7 @@ export const draftInvoiceAutomation = createServerFn({ method: "POST" })
     const { appendBusinessEvent } = await import("./business-events.server");
     await appendBusinessEvent({
       entityType: "automation_task",
-      entityId: (task as any).id,
+      entityId: task.id,
       eventType: "automation.invoice_drafted",
       actorType: "admin",
       actorId: context.userId,
@@ -95,7 +100,7 @@ export const listAutomationTasks = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<AutomationTask[]> => {
     await assertAdmin(context);
     const { data, error } = await context.supabase
-      .from("automation_tasks" as any)
+      .from("automation_tasks")
       .select(
         "id, task_type, status, instruction, input, output, error_message, created_at, approved_at, completed_at",
       )
@@ -112,18 +117,17 @@ export const approveInvoiceAutomation = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: task, error } = await supabaseAdmin
-      .from("automation_tasks" as any)
+      .from("automation_tasks")
       .select("*")
       .eq("id", data.taskId)
       .maybeSingle();
     if (error || !task) throw new Error("Tâche introuvable.");
-    if ((task as any).status === "completed")
-      return { ok: true as const, output: (task as any).output };
-    if ((task as any).status !== "awaiting_approval") {
+    if (task.status === "completed") return { ok: true as const, output: task.output };
+    if (task.status !== "awaiting_approval") {
       throw new Error("Cette tâche n'est pas prête à être approuvée.");
     }
 
-    const draft = InvoiceDraft.parse((task as any).input);
+    const draft = InvoiceDraft.parse(task.input);
     if (
       !draft.customerName ||
       !draft.customerEmail ||
@@ -135,7 +139,7 @@ export const approveInvoiceAutomation = createServerFn({ method: "POST" })
 
     const claimedAt = new Date().toISOString();
     const { data: claimed } = await supabaseAdmin
-      .from("automation_tasks" as any)
+      .from("automation_tasks")
       .update({
         status: "executing",
         approved_by: context.userId,
@@ -179,7 +183,7 @@ export const approveInvoiceAutomation = createServerFn({ method: "POST" })
 
       const output = { ...invoice, sent: draft.sendInvoice };
       await supabaseAdmin
-        .from("automation_tasks" as any)
+        .from("automation_tasks")
         .update({ status: "completed", output, completed_at: new Date().toISOString() })
         .eq("id", data.taskId);
 
@@ -196,7 +200,7 @@ export const approveInvoiceAutomation = createServerFn({ method: "POST" })
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       await supabaseAdmin
-        .from("automation_tasks" as any)
+        .from("automation_tasks")
         .update({
           status: "failed",
           error_message: message.slice(0, 2000),
@@ -213,7 +217,7 @@ export const rejectAutomationTask = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const { error } = await context.supabase
-      .from("automation_tasks" as any)
+      .from("automation_tasks")
       .update({
         status: "rejected",
         approved_by: context.userId,

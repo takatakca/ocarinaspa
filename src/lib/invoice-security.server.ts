@@ -26,7 +26,7 @@ export async function retrieveInvoiceByNumberOrId(
       .select("stripe_invoice_id")
       .eq("invoice_number", value)
       .maybeSingle();
-    const stripeId = (local as any)?.stripe_invoice_id as string | undefined;
+    const stripeId = local?.stripe_invoice_id as string | undefined;
     if (stripeId) {
       try {
         return await stripe.invoices.retrieve(stripeId, {
@@ -98,19 +98,19 @@ export async function verifyInvoiceIdentity(invoiceNumber: string, emailOrPhone:
 export async function ensurePaymentExperienceToken(stripeInvoiceId: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: existing } = await supabaseAdmin
-    .from("payment_experience_tokens" as any)
+    .from("payment_experience_tokens")
     .select("token, expires_at")
     .eq("stripe_invoice_id", stripeInvoiceId)
     .maybeSingle();
 
-  if (existing && new Date((existing as any).expires_at).getTime() > Date.now()) {
-    return (existing as any).token as string;
+  if (existing && new Date(existing.expires_at).getTime() > Date.now()) {
+    return existing.token as string;
   }
 
   const token = `${crypto.randomUUID().replace(/-/g, "")}${crypto.randomUUID().replace(/-/g, "")}`;
   const expiresAt = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
   const { data, error } = await supabaseAdmin
-    .from("payment_experience_tokens" as any)
+    .from("payment_experience_tokens")
     .upsert(
       { token, stripe_invoice_id: stripeInvoiceId, expires_at: expiresAt },
       { onConflict: "stripe_invoice_id" },
@@ -118,26 +118,26 @@ export async function ensurePaymentExperienceToken(stripeInvoiceId: string) {
     .select("token")
     .single();
   if (error) throw new Error("Impossible de préparer le suivi après paiement.");
-  return (data as any).token as string;
+  return data.token as string;
 }
 
 export async function invoiceFromExperienceToken(token: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: access } = await supabaseAdmin
-    .from("payment_experience_tokens" as any)
+    .from("payment_experience_tokens")
     .select("stripe_invoice_id, expires_at")
     .eq("token", token)
     .maybeSingle();
-  if (!access || new Date((access as any).expires_at).getTime() <= Date.now()) return null;
+  if (!access || new Date(access.expires_at).getTime() <= Date.now()) return null;
 
   const { getStripe } = await import("./stripe.server");
   const stripe = getStripe();
   try {
-    const invoice = await stripe.invoices.retrieve((access as any).stripe_invoice_id, {
+    const invoice = await stripe.invoices.retrieve(access.stripe_invoice_id, {
       expand: ["customer"],
     });
     await supabaseAdmin
-      .from("payment_experience_tokens" as any)
+      .from("payment_experience_tokens")
       .update({ last_used_at: new Date().toISOString() })
       .eq("token", token);
     return invoice;

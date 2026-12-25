@@ -1,8 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
 
-async function assertAdmin(context: { supabase: any; userId: string }) {
+async function assertAdmin(context: { supabase: SupabaseClient<Database>; userId: string }) {
   const { data, error } = await context.supabase.rpc("has_role", {
     _user_id: context.userId,
     _role: "admin",
@@ -279,7 +281,7 @@ export async function createStripeInvoiceCore(
             error_message:
               consumeError?.message ??
               "Le crédit n’a pas pu être marqué utilisé après finalisation Stripe.",
-          } as any,
+          },
           { onConflict: "idempotency_key" },
         );
       }
@@ -352,7 +354,7 @@ export async function createStripeInvoiceCore(
             },
             error_message:
               "Création interrompue après création Stripe; le crédit reste réservé par sécurité.",
-          } as any,
+          },
           { onConflict: "idempotency_key" },
         );
       }
@@ -445,7 +447,9 @@ export const checkIsAdmin = createServerFn({ method: "GET" })
       .filter(Boolean);
     if (allow.length === 0) return { isAdmin: false, userId: context.userId };
 
-    const claims = context.claims as Record<string, any> | undefined;
+    const claims = context.claims as
+      | { email?: unknown; email_verified?: unknown; user_metadata?: { email_verified?: unknown } }
+      | undefined;
     const userEmail = String(claims?.email ?? "").toLowerCase();
     const emailVerified = Boolean(claims?.email_verified ?? claims?.user_metadata?.email_verified);
     if (!userEmail || !allow.includes(userEmail) || !emailVerified) {

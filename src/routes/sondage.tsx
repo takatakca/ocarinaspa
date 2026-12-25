@@ -74,7 +74,7 @@ function SondagePage() {
       .then((r) => {
         if (r.found) {
           setSurveyExists(true);
-          if ((r.survey as any).submitted_at) setAlreadySubmitted(true);
+          if (r.survey.submitted_at) setAlreadySubmitted(true);
         }
       })
       .finally(() => setLoading(false));

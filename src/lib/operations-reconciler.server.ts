@@ -2,6 +2,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { appendBusinessEvent } from "@/lib/business-events.server";
 import { enqueueTransactionalEmail, escapeEmailHtml } from "@/lib/email-queue.server";
 import { assertStripeAccountMatches, getStripe } from "@/lib/stripe.server";
+import type { Json } from "@/integrations/supabase/types";
 
 export type ReconcileReport = {
   checkedInvoices: number;
@@ -36,7 +37,7 @@ export async function reconcileOperationsCore(
   };
 
   const { data: invoices, error: invoicesError } = await supabaseAdmin
-    .from("stripe_invoices" as any)
+    .from("stripe_invoices")
     .select(
       "stripe_invoice_id,status,payment_method,paid_at,interac_received_at,invoice_number,customer_email,customer_name",
     )
@@ -45,7 +46,7 @@ export async function reconcileOperationsCore(
     .limit(100);
   if (invoicesError) throw new Error(invoicesError.message);
 
-  for (const local of (invoices ?? []) as any[]) {
+  for (const local of invoices ?? []) {
     report.checkedInvoices += 1;
     try {
       const invoice = await stripe.invoices.retrieve(local.stripe_invoice_id);
@@ -64,12 +65,12 @@ export async function reconcileOperationsCore(
 
       if (Object.keys(patch).length) {
         const { error } = await supabaseAdmin
-          .from("stripe_invoices" as any)
+          .from("stripe_invoices")
           .update({
             ...patch,
             hosted_invoice_url: invoice.hosted_invoice_url ?? null,
             invoice_pdf: invoice.invoice_pdf ?? null,
-          } as any)
+          })
           .eq("stripe_invoice_id", invoice.id);
         if (error) throw error;
         report.repairedInvoices += 1;
@@ -85,7 +86,7 @@ export async function reconcileOperationsCore(
       // If the paid webhook was missed, make sure a durable follow-up task exists.
       if (invoice.status === "paid") {
         const recipient = invoice.customer_email ?? local.customer_email ?? null;
-        await supabaseAdmin.from("automation_tasks" as any).upsert(
+        await supabaseAdmin.from("automation_tasks").upsert(
           {
             task_type: "post_payment_followup",
             idempotency_key: `post-payment:${invoice.id}`,
@@ -97,7 +98,7 @@ export async function reconcileOperationsCore(
               customerEmail: recipient,
               customerName: local.customer_name ?? null,
             },
-          } as any,
+          },
           { onConflict: "idempotency_key", ignoreDuplicates: true },
         );
       }
@@ -110,8 +111,8 @@ export async function reconcileOperationsCore(
 
   const now = new Date().toISOString();
   const { data: expiredRows, error: expireError } = await supabaseAdmin
-    .from("customer_credits" as any)
-    .update({ status: "expired", updated_at: now } as any)
+    .from("customer_credits")
+    .update({ status: "expired", updated_at: now })
     .eq("status", "active")
     .lt("expires_at", now)
     .select("id");
@@ -120,15 +121,15 @@ export async function reconcileOperationsCore(
 
   const staleBefore = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString();
   const { data: reserved, error: reservedError } = await supabaseAdmin
-    .from("customer_credits" as any)
+    .from("customer_credits")
     .select("id,credit_code,reserved_request_id,reserved_at")
     .eq("status", "reserved")
     .lt("reserved_at", staleBefore)
     .limit(100);
   if (reservedError) report.warnings.push(`Contrôle crédits réservés: ${reservedError.message}`);
   else {
-    for (const credit of (reserved ?? []) as any[]) {
-      const { error } = await supabaseAdmin.from("automation_tasks" as any).upsert(
+    for (const credit of reserved ?? []) {
+      const { error } = await supabaseAdmin.from("automation_tasks").upsert(
         {
           task_type: "credit_recovery",
           status: "needs_attention",
@@ -140,7 +141,7 @@ export async function reconcileOperationsCore(
             reservedAt: credit.reserved_at,
             requestId: credit.reserved_request_id,
           },
-        } as any,
+        },
         { onConflict: "idempotency_key", ignoreDuplicates: true },
       );
       if (!error) report.flaggedCreditReservations += 1;
@@ -150,7 +151,7 @@ export async function reconcileOperationsCore(
   // Retry post-payment email delivery. The durable task remains needs_delivery when the
   // optional email infrastructure is not provisioned, so nothing is silently lost.
   const { data: followups, error: followupError } = await supabaseAdmin
-    .from("automation_tasks" as any)
+    .from("automation_tasks")
     .select("id,input,output,status")
     .eq("task_type", "post_payment_followup")
     .eq("status", "needs_delivery")
@@ -158,10 +159,12 @@ export async function reconcileOperationsCore(
     .limit(50);
   if (followupError) report.warnings.push(`Suivis post-paiement: ${followupError.message}`);
   else {
-    for (const task of (followups ?? []) as any[]) {
+    for (const task of followups ?? []) {
       try {
-        let experienceUrl = task.output?.experienceUrl as string | undefined;
-        const invoiceId = task.input?.stripeInvoiceId as string | undefined;
+        const input = task.input as Record<string, unknown> | null;
+        const output = task.output as Record<string, Json | undefined> | null;
+        let experienceUrl = output?.experienceUrl as string | undefined;
+        const invoiceId = input?.stripeInvoiceId as string | undefined;
         if (!invoiceId) continue;
         if (!experienceUrl) {
           const { ensurePaymentExperienceToken } = await import("@/lib/invoice-security.server");
@@ -172,12 +175,10 @@ export async function reconcileOperationsCore(
           );
           experienceUrl = `${siteUrl}/paiement-confirme?t=${encodeURIComponent(token)}`;
         }
-        const recipient =
-          typeof task.input?.customerEmail === "string" ? task.input.customerEmail : null;
+        const recipient = typeof input?.customerEmail === "string" ? input?.customerEmail : null;
         if (!recipient) continue;
-        const invoiceNumber = String(task.input?.invoiceNumber || invoiceId);
-        const name =
-          typeof task.input?.customerName === "string" ? task.input.customerName.trim() : "";
+        const invoiceNumber = String(input?.invoiceNumber || invoiceId);
+        const name = typeof input?.customerName === "string" ? input?.customerName.trim() : "";
         const greeting = name ? `Bonjour ${name},` : "Bonjour,";
         const queued = await enqueueTransactionalEmail({
           to: recipient,
@@ -191,22 +192,22 @@ export async function reconcileOperationsCore(
         });
         if (queued) {
           await supabaseAdmin
-            .from("automation_tasks" as any)
+            .from("automation_tasks")
             .update({
               status: "completed",
-              output: { ...(task.output ?? {}), experienceUrl, delivery: "email_queued" },
+              output: { ...(output ?? {}), experienceUrl, delivery: "email_queued" },
               error_message: null,
               completed_at: new Date().toISOString(),
-            } as any)
+            })
             .eq("id", task.id);
           report.deliveredFollowups += 1;
         } else if (experienceUrl) {
           await supabaseAdmin
-            .from("automation_tasks" as any)
+            .from("automation_tasks")
             .update({
-              output: { ...(task.output ?? {}), experienceUrl, delivery: "manual_required" },
+              output: { ...(output ?? {}), experienceUrl, delivery: "manual_required" },
               error_message: "Infrastructure courriel non configurée ou indisponible.",
-            } as any)
+            })
             .eq("id", task.id);
         }
       } catch (error) {

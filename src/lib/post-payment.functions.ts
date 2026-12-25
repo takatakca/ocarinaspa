@@ -5,6 +5,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { Tables } from "@/integrations/supabase/types";
 
 function secureCreditCode() {
   const bytes = new Uint8Array(8);
@@ -155,14 +156,14 @@ export const submitPostPaymentRating = createServerFn({ method: "POST" })
     // One survey per invoice. Once submitted, the recorded experience is immutable so a
     // replayed rating request cannot rewrite the customer's completed survey or follow-up state.
     const { data: existing } = await supabaseAdmin
-      .from("customer_surveys" as any)
+      .from("customer_surveys")
       .select("id, token, submitted_at, overall_rating")
       .eq("stripe_invoice_id", invoice.id)
       .maybeSingle();
 
     const effectiveRating =
-      existing && (existing as any).submitted_at && (existing as any).overall_rating
-        ? Number((existing as any).overall_rating)
+      existing && existing.submitted_at && existing.overall_rating
+        ? Number(existing.overall_rating)
         : data.rating;
     const needsFollowup = effectiveRating <= 3;
 
@@ -189,17 +190,17 @@ export const submitPostPaymentRating = createServerFn({ method: "POST" })
 
     let surveyToken: string;
     if (existing) {
-      surveyToken = (existing as any).token;
-      if (!(existing as any).submitted_at) {
+      surveyToken = existing.token;
+      if (!existing.submitted_at) {
         await supabaseAdmin
-          .from("customer_surveys" as any)
+          .from("customer_surveys")
           .update({ overall_rating: effectiveRating })
-          .eq("id", (existing as any).id);
+          .eq("id", existing.id);
       }
     } else {
       const token = `${crypto.randomUUID().replace(/-/g, "")}${crypto.randomUUID().replace(/-/g, "")}`;
       const { data: survey, error } = await supabaseAdmin
-        .from("customer_surveys" as any)
+        .from("customer_surveys")
         .insert({
           invoice_number: invoice.number ?? null,
           stripe_invoice_id: invoice.id,
@@ -208,19 +209,19 @@ export const submitPostPaymentRating = createServerFn({ method: "POST" })
           customer_phone: customer?.phone ?? null,
           token,
           overall_rating: effectiveRating,
-        } as any)
+        })
         .select("token")
         .single();
       if (error) {
         const { data: concurrent } = await supabaseAdmin
-          .from("customer_surveys" as any)
+          .from("customer_surveys")
           .select("token, overall_rating")
           .eq("stripe_invoice_id", invoice.id)
           .single();
         if (!concurrent) throw new Error("Impossible de préparer le sondage.");
-        surveyToken = (concurrent as any).token;
+        surveyToken = concurrent.token;
       } else {
-        surveyToken = (survey as any).token;
+        surveyToken = survey.token;
       }
     }
 
@@ -255,14 +256,14 @@ export const getSurveyByToken = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row, error } = await supabaseAdmin
-      .from("customer_surveys" as any)
+      .from("customer_surveys")
       .select("submitted_at")
       .eq("token", data.token)
       .maybeSingle();
     if (error || !row) return { found: false as const };
     // Do not return customer PII to the browser. The opaque token is enough to render the
     // survey state; all customer/invoice data remains server-side.
-    return { found: true as const, survey: { submitted_at: (row as any).submitted_at } };
+    return { found: true as const, survey: { submitted_at: row.submitted_at } };
   });
 
 const SurveyInput = z.object({
@@ -289,13 +290,13 @@ export const submitSurvey = createServerFn({ method: "POST" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: survey, error: loadErr } = await supabaseAdmin
-      .from("customer_surveys" as any)
+      .from("customer_surveys")
       .select("*")
       .eq("token", data.token)
       .maybeSingle();
     if (loadErr || !survey) return { ok: false as const, reason: "invalid_token" };
 
-    const invoiceId = (survey as any).stripe_invoice_id as string | null;
+    const invoiceId = survey.stripe_invoice_id as string | null;
     if (!invoiceId) return { ok: false as const, reason: "invoice_missing" };
 
     // Verify settlement against Stripe before any reward is issued.
@@ -314,9 +315,9 @@ export const submitSurvey = createServerFn({ method: "POST" })
     const now = new Date().toISOString();
     // Atomic claim: only the first request can change submitted_at from NULL.
     const { data: claimed, error: updErr } = await supabaseAdmin
-      .from("customer_surveys" as any)
+      .from("customer_surveys")
       .update({
-        overall_rating: data.overallRating ?? (survey as any).overall_rating ?? null,
+        overall_rating: data.overallRating ?? survey.overall_rating ?? null,
         technician_professional: data.technicianProfessional ?? null,
         problem_resolved: data.problemResolved ?? null,
         delay_acceptable: data.delayAcceptable ?? null,
@@ -328,7 +329,7 @@ export const submitSurvey = createServerFn({ method: "POST" })
         callback_time: data.callbackTime ?? null,
         submitted_at: now,
       })
-      .eq("id", (survey as any).id)
+      .eq("id", survey.id)
       .is("submitted_at", null)
       .select("id")
       .maybeSingle();
@@ -340,26 +341,29 @@ export const submitSurvey = createServerFn({ method: "POST" })
     const currency = invoice.currency ?? "cad";
 
     // One fixed-value store credit equal to 10% of the amount actually paid.
-    let credit: any = null;
+    let credit: Pick<
+      Tables<"customer_credits">,
+      "credit_code" | "credit_value_cents" | "currency" | "expires_at"
+    > | null = null;
     for (let attempt = 0; attempt < 3 && !credit; attempt++) {
       const code = secureCreditCode();
       const { data: created, error: credErr } = await supabaseAdmin
-        .from("customer_credits" as any)
+        .from("customer_credits")
         .upsert(
           {
-            customer_name: (survey as any).customer_name,
-            customer_email: (survey as any).customer_email,
-            customer_phone: (survey as any).customer_phone,
-            invoice_number: (survey as any).invoice_number,
+            customer_name: survey.customer_name,
+            customer_email: survey.customer_email,
+            customer_phone: survey.customer_phone,
+            invoice_number: survey.invoice_number,
             stripe_invoice_id: invoiceId,
-            survey_id: (survey as any).id,
+            survey_id: survey.id,
             credit_code: code,
             credit_type: "fixed_store_credit",
             credit_value_percent: 10,
             credit_value_cents: creditValueCents,
             currency,
             status: "active",
-          } as any,
+          },
           { onConflict: "survey_id" },
         )
         .select("credit_code, credit_value_cents, currency, expires_at")
@@ -374,35 +378,35 @@ export const submitSurvey = createServerFn({ method: "POST" })
     if (!credit) {
       // The customer completed the survey, so never silently lose the promised credit.
       // Record a durable recovery task that an admin can retry/review without creating duplicates.
-      await supabaseAdmin.from("automation_tasks" as any).upsert(
+      await supabaseAdmin.from("automation_tasks").upsert(
         {
           task_type: "credit_recovery",
-          idempotency_key: `credit-recovery:${(survey as any).id}`,
+          idempotency_key: `credit-recovery:${survey.id}`,
           status: "needs_attention",
           instruction: "Créer le crédit client de 10 % promis après sondage.",
           input: {
-            surveyId: (survey as any).id,
+            surveyId: survey.id,
             stripeInvoiceId: invoiceId,
-            invoiceNumber: (survey as any).invoice_number,
+            invoiceNumber: survey.invoice_number,
             creditValueCents,
             currency,
           },
           error_message:
             "La création automatique du crédit a échoué après la soumission du sondage.",
-        } as any,
+        },
         { onConflict: "idempotency_key" },
       );
     }
 
     if (data.serviceQuestion?.trim()) {
-      await supabaseAdmin.from("service_questions" as any).insert({
-        invoice_number: (survey as any).invoice_number,
-        customer_name: (survey as any).customer_name,
-        customer_email: (survey as any).customer_email,
-        customer_phone: (survey as any).customer_phone,
+      await supabaseAdmin.from("service_questions").insert({
+        invoice_number: survey.invoice_number,
+        customer_name: survey.customer_name,
+        customer_email: survey.customer_email,
+        customer_phone: survey.customer_phone,
         question: data.serviceQuestion.trim(),
         status: "new",
-      } as any);
+      });
     }
 
     const { appendBusinessEvent } = await import("./business-events.server");
@@ -412,7 +416,7 @@ export const submitSurvey = createServerFn({ method: "POST" })
       eventType: "customer.survey_completed",
       actorType: "customer",
       payload: {
-        surveyId: (survey as any).id,
+        surveyId: survey.id,
         creditCode: credit?.credit_code ?? null,
         creditValueCents,
         wantsCallback: data.wantsCallback,
@@ -442,7 +446,7 @@ export const submitServiceQuestion = createServerFn({ method: "POST" })
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: created, error } = await supabaseAdmin
-      .from("service_questions" as any)
+      .from("service_questions")
       .insert({
         invoice_number: data.invoiceNumber ?? null,
         customer_name: data.customerName,
@@ -450,7 +454,7 @@ export const submitServiceQuestion = createServerFn({ method: "POST" })
         customer_phone: data.customerPhone ?? null,
         question: data.question,
         status: "new",
-      } as any)
+      })
       .select("id")
       .single();
     if (error) return { ok: false as const, error: "Impossible d'envoyer la question." };
@@ -458,7 +462,7 @@ export const submitServiceQuestion = createServerFn({ method: "POST" })
     const { appendBusinessEvent } = await import("./business-events.server");
     await appendBusinessEvent({
       entityType: "service_question",
-      entityId: (created as any).id,
+      entityId: created.id,
       eventType: "service_question.created",
       actorType: "customer",
       payload: { invoiceNumber: data.invoiceNumber ?? null },

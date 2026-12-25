@@ -2,8 +2,10 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-const source = (file: string) => readFileSync(resolve("src", file), "utf8");
-const rootSource = (file: string) => readFileSync(resolve(file), "utf8");
+// Assertions are about content, so ignore line wrapping and quote style.
+const normalize = (text: string) => text.replace(/\s+/g, " ").replace(/"/g, "'");
+const source = (file: string) => normalize(readFileSync(resolve("src", file), "utf8"));
+const rootSource = (file: string) => normalize(readFileSync(resolve(file), "utf8"));
 
 describe("language scope is disclosed honestly", () => {
   it("labels the English and Spanish selector options as overviews", () => {
@@ -41,10 +43,10 @@ describe("language scope is disclosed honestly", () => {
     const home = source("routes/index.tsx");
     const english = source("routes/en.tsx");
     const spanish = source("routes/es.tsx");
-    expect(home).toContain('alt="Illustration d’un technicien travaillant');
-    expect(english).toContain('alt="Illustration of a technician');
-    expect(spanish).toContain('alt="Ilustración de un técnico');
-    expect(english).not.toContain('alt="Ocarina Spa technician');
-    expect(spanish).not.toContain('alt="Técnico de Ocarina Spa');
+    expect(home).toContain("alt='Illustration d’un technicien travaillant");
+    expect(english).toContain("alt='Illustration of a technician");
+    expect(spanish).toContain("alt='Ilustración de un técnico");
+    expect(english).not.toContain("alt='Ocarina Spa technician");
+    expect(spanish).not.toContain("alt='Técnico de Ocarina Spa");
   });
 });

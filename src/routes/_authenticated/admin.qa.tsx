@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CheckCircle2, XCircle, FileText, Activity, RefreshCw } from "lucide-react";
 import { AW_LABELS, GA4_ID } from "@/lib/gtag";
+import type { ReconcileReport } from "@/lib/operations-reconciler.server";
 
 export const Route = createFileRoute("/_authenticated/admin/qa")({
   component: AdminQaPage,
@@ -105,7 +106,7 @@ function AdminQaPage() {
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [tags, setTags] = useState({ ads: false, ga4: false });
   const [reconcileBusy, setReconcileBusy] = useState(false);
-  const [reconcileReport, setReconcileReport] = useState<any>(null);
+  const [reconcileReport, setReconcileReport] = useState<ReconcileReport | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -134,7 +135,7 @@ function AdminQaPage() {
     const scripts = Array.from(document.querySelectorAll("script"))
       .map((s) => s.getAttribute("src") || s.textContent || "")
       .join(" ");
-    const hasGtag = typeof (window as any).gtag === "function";
+    const hasGtag = typeof (window as { gtag?: unknown }).gtag === "function";
     setTags({
       ads: hasGtag && scripts.includes(GOOGLE_ADS_ID),
       ga4: hasGtag && scripts.includes(GA4_ID),

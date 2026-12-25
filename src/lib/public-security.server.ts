@@ -26,14 +26,11 @@ export async function consumePublicRateLimit(
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const seed = `${action}|${requestFingerprintSeed()}|${identityHint ?? ""}`;
   const bucketKey = `${action}:${await sha256(seed)}`;
-  const { data, error } = await supabaseAdmin.rpc(
-    "consume_rate_limit" as any,
-    {
-      p_bucket_key: bucketKey,
-      p_limit: limit,
-      p_window_seconds: windowSeconds,
-    } as any,
-  );
+  const { data, error } = await supabaseAdmin.rpc("consume_rate_limit", {
+    p_bucket_key: bucketKey,
+    p_limit: limit,
+    p_window_seconds: windowSeconds,
+  });
   if (error) {
     console.error("[rate-limit] RPC failed", error.message);
     // Sensitive public flows fail closed. If the hardening migration is missing or the

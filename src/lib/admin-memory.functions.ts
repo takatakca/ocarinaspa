@@ -1,8 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import type { Json } from "@/integrations/supabase/types";
 
-async function assertAdmin(context: { supabase: any; userId: string }) {
+async function assertAdmin(context: { supabase: SupabaseClient<Database>; userId: string }) {
   const { data, error } = await context.supabase.rpc("has_role", {
     _user_id: context.userId,
     _role: "admin",
@@ -18,7 +21,7 @@ export type BusinessEventRow = {
   actor_type: string;
   actor_id: string | null;
   correlation_id: string | null;
-  payload: Record<string, any>;
+  payload: Record<string, Json>;
   created_at: string;
 };
 
@@ -35,7 +38,7 @@ export const listBusinessEvents = createServerFn({ method: "GET" })
   .handler(async ({ data, context }): Promise<BusinessEventRow[]> => {
     await assertAdmin(context);
     let query = context.supabase
-      .from("business_events" as any)
+      .from("business_events")
       .select(
         "id, entity_type, entity_id, event_type, actor_type, actor_id, correlation_id, payload, created_at",
       )
@@ -106,8 +109,8 @@ type AutomationMemoryRow = {
   task_type: string;
   status: string;
   instruction: string | null;
-  input: Record<string, any> | null;
-  output: Record<string, any> | null;
+  input: Record<string, Json> | null;
+  output: Record<string, Json> | null;
   error_message: string | null;
   created_at: string;
   completed_at: string | null;
@@ -132,35 +135,35 @@ export const searchOperationalMemory = createServerFn({ method: "GET" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const [invoiceRes, requestRes, diagnosticRes, taskRes, eventRes] = await Promise.all([
       supabaseAdmin
-        .from("stripe_invoices" as any)
+        .from("stripe_invoices")
         .select(
           "id, stripe_invoice_id, invoice_number, customer_name, customer_email, customer_phone, description, amount_cents, currency, status, payment_method, paid_at, created_at",
         )
         .order("created_at", { ascending: false })
         .limit(500),
       supabaseAdmin
-        .from("service_requests" as any)
+        .from("service_requests")
         .select(
           "id, created_at, full_name, phone, email, city, service_type, spa_brand, spa_model, problem_description, urgency, status",
         )
         .order("created_at", { ascending: false })
         .limit(500),
       supabaseAdmin
-        .from("diagnostic_leads" as any)
+        .from("diagnostic_leads")
         .select(
           "id, created_at, full_name, phone, email, city, brand, model, error_code, problem_description, ai_diagnostic, ai_urgency, status",
         )
         .order("created_at", { ascending: false })
         .limit(500),
       supabaseAdmin
-        .from("automation_tasks" as any)
+        .from("automation_tasks")
         .select(
           "id, task_type, status, instruction, input, output, error_message, created_at, completed_at",
         )
         .order("created_at", { ascending: false })
         .limit(500),
       supabaseAdmin
-        .from("business_events" as any)
+        .from("business_events")
         .select(
           "id, entity_type, entity_id, event_type, actor_type, actor_id, correlation_id, payload, created_at",
         )
