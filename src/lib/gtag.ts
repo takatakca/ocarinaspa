@@ -113,12 +113,19 @@ function ensureGtagFunction() {
 }
 
 /** Google tags are not requested from Google until the visitor opts in. */
-export function initializeGoogleTagsForConsent(consent: Pick<PrivacyConsent, "analytics" | "marketing">) {
+export function initializeGoogleTagsForConsent(
+  consent: Pick<PrivacyConsent, "analytics" | "marketing">,
+) {
   if (typeof window === "undefined") return;
 
   if (!consent.analytics && !consent.marketing) {
     if (window.gtag) {
-      rawGtag("consent", "update", { analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
+      rawGtag("consent", "update", {
+        analytics_storage: "denied",
+        ad_storage: "denied",
+        ad_user_data: "denied",
+        ad_personalization: "denied",
+      });
     }
     window.__ocarinaGoogleTagsConfigured = { analytics: false, marketing: false };
     return;
@@ -150,7 +157,10 @@ export function initializeGoogleTagsForConsent(consent: Pick<PrivacyConsent, "an
     ad_user_data: consent.marketing ? "granted" : "denied",
     ad_personalization: consent.marketing ? "granted" : "denied",
   });
-  window.__ocarinaGoogleTagsConfigured = { analytics: consent.analytics, marketing: consent.marketing };
+  window.__ocarinaGoogleTagsConfigured = {
+    analytics: consent.analytics,
+    marketing: consent.marketing,
+  };
 }
 
 export function gtag(...args: any[]) {
@@ -194,7 +204,9 @@ export function trackFormSubmit() {
   trackEvent("form_submit", { dedupeKey: `form_submit:${Date.now()}` });
 }
 export function trackQuickSubmission() {
-  trackEvent("quick_submission", { dedupeKey: `quick_submission:${Math.floor(Date.now() / 1000)}` });
+  trackEvent("quick_submission", {
+    dedupeKey: `quick_submission:${Math.floor(Date.now() / 1000)}`,
+  });
 }
 export function trackDiagnosticComplete() {
   trackEvent("diagnostic_complete", { dedupeKey: `diagnostic_complete:${Date.now()}` });

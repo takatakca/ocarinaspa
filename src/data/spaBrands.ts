@@ -58,7 +58,8 @@ export const SPA_BRAND_CATEGORIES: BrandCategory[] = [
   {
     slug: "swim-spas",
     title: "Spas de nage / Swim Spas",
-    description: "Diagnostic de grands bassins de nage à contre-courant selon l'installation et l'accès technique.",
+    description:
+      "Diagnostic de grands bassins de nage à contre-courant selon l'installation et l'accès technique.",
     brands: ["Hydropool Swim Spas", "H2X Swim Spa", "Michael Phelps Swim Spas", "Endless Pools"],
   },
 ];
@@ -76,7 +77,13 @@ export const TOP_BRANDS_QC = [
   "Bullfrog Spas",
 ];
 
-export const WINTER_BRANDS = ["Hydropool", "Arctic Spas", "Beachcomber", "Coast Spas", "Sunrise Spas"];
+export const WINTER_BRANDS = [
+  "Hydropool",
+  "Arctic Spas",
+  "Beachcomber",
+  "Coast Spas",
+  "Sunrise Spas",
+];
 
 export const REPAIRED_SYSTEMS = [
   "Systèmes Balboa",

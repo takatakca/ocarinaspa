@@ -75,13 +75,18 @@ export function StoreLocator() {
               <p className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 mt-0.5 text-brand shrink-0" />
                 <span>
-                  {SITE.address.street}<br />
+                  {SITE.address.street}
+                  <br />
                   {SITE.address.city}, {SITE.address.region} {SITE.address.postalCode}
                 </span>
               </p>
               <p className="flex items-center gap-2">
                 <Phone className="w-4 h-4 text-brand shrink-0" />
-                <a href={`tel:${SITE.phoneTel}`} onClick={trackLocatorPhone} className="font-semibold hover:text-brand">
+                <a
+                  href={`tel:${SITE.phoneTel}`}
+                  onClick={trackLocatorPhone}
+                  className="font-semibold hover:text-brand"
+                >
                   {SITE.phone}
                 </a>
               </p>
@@ -138,10 +143,21 @@ export function StoreLocator() {
   );
 }
 
-function ServiceItem({ icon: Icon, label, to }: { icon: typeof Wrench; label: string; to: string }) {
+function ServiceItem({
+  icon: Icon,
+  label,
+  to,
+}: {
+  icon: typeof Wrench;
+  label: string;
+  to: string;
+}) {
   return (
     <li>
-      <Link to={to} className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-surface text-foreground">
+      <Link
+        to={to}
+        className="flex items-center gap-2 px-3 py-2 rounded-md hover:bg-surface text-foreground"
+      >
         <Icon className="w-4 h-4 text-brand" />
         <span>{label}</span>
       </Link>

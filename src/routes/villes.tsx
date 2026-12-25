@@ -5,9 +5,9 @@ import { MapPin, Phone } from "lucide-react";
 import { SITE, altLinks } from "@/lib/seo";
 import { trackPhoneCall } from "@/lib/gtag";
 
-const priorityCities = SEO_INDEXED_CITY_SLUGS
-  .map((slug) => quebecMunicipalities.find((m) => m.slug === slug))
-  .filter(Boolean) as typeof quebecMunicipalities;
+const priorityCities = SEO_INDEXED_CITY_SLUGS.map((slug) =>
+  quebecMunicipalities.find((m) => m.slug === slug),
+).filter(Boolean) as typeof quebecMunicipalities;
 
 export const Route = createFileRoute("/villes")({
   head: () => ({
@@ -21,7 +21,8 @@ export const Route = createFileRoute("/villes")({
       { property: "og:title", content: "Zones desservies — Ocarina Spa" },
       {
         property: "og:description",
-        content: "Principaux secteurs desservis pour la réparation et l'entretien de spas au Québec.",
+        content:
+          "Principaux secteurs desservis pour la réparation et l'entretien de spas au Québec.",
       },
     ],
     links: altLinks({ path: "/villes", enPath: null }),
@@ -67,7 +68,9 @@ function Villes() {
                 <div>
                   <h2 className="font-display text-xl font-bold text-foreground">{m.name}</h2>
                   <p className="text-sm text-muted-foreground mt-1">{m.region}</p>
-                  <p className="text-sm text-brand mt-3 font-medium">Voir le service de réparation →</p>
+                  <p className="text-sm text-brand mt-3 font-medium">
+                    Voir le service de réparation →
+                  </p>
                 </div>
               </div>
             </Link>

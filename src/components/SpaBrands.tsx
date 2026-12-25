@@ -1,11 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Search, Wrench, Snowflake, CheckCircle2 } from "lucide-react";
-import {
-  SPA_BRAND_CATEGORIES,
-  WINTER_BRANDS,
-  REPAIRED_SYSTEMS,
-} from "@/data/spaBrands";
+import { SPA_BRAND_CATEGORIES, WINTER_BRANDS, REPAIRED_SYSTEMS } from "@/data/spaBrands";
 import { BRAND_IMAGES, FEATURED_BRANDS } from "@/data/brandImages";
 
 export function SpaBrands({ compact = false }: { compact?: boolean }) {
@@ -31,7 +27,9 @@ export function SpaBrands({ compact = false }: { compact?: boolean }) {
             Marques de spas que nous réparons au Québec
           </h2>
           <p className="mt-4 text-muted-foreground">
-            Ocarina Spa priorise les marques canadiennes et intervient aussi sur plusieurs grandes marques présentes au Québec. La compatibilité dépend du modèle et des composantes installées — Balboa, Gecko, Waterway ou LX, entre autres.
+            Ocarina Spa priorise les marques canadiennes et intervient aussi sur plusieurs grandes
+            marques présentes au Québec. La compatibilité dépend du modèle et des composantes
+            installées — Balboa, Gecko, Waterway ou LX, entre autres.
           </p>
         </div>
 
@@ -88,10 +86,7 @@ export function SpaBrands({ compact = false }: { compact?: boolean }) {
             {/* Categories */}
             <div className="mt-8 grid gap-6 md:grid-cols-2">
               {filtered.map((cat) => (
-                <div
-                  key={cat.slug}
-                  className="bg-card border border-border rounded-xl p-6"
-                >
+                <div key={cat.slug} className="bg-card border border-border rounded-xl p-6">
                   <h3 className="font-display text-lg font-semibold text-foreground">
                     {cat.title}
                   </h3>
@@ -149,10 +144,7 @@ export function SpaBrands({ compact = false }: { compact?: boolean }) {
               </div>
               <ul className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {REPAIRED_SYSTEMS.map((s) => (
-                  <li
-                    key={s}
-                    className="flex items-center gap-2 text-sm text-foreground"
-                  >
+                  <li key={s} className="flex items-center gap-2 text-sm text-foreground">
                     <CheckCircle2 className="w-4 h-4 text-brand shrink-0" /> {s}
                   </li>
                 ))}
@@ -169,7 +161,8 @@ export function SpaBrands({ compact = false }: { compact?: boolean }) {
                   </h3>
                   <p className="mt-2 text-sm text-muted-foreground max-w-3xl">
                     Ces marques ont une fabrication canadienne confirmée. Pour chaque intervention,
-                    nous validons le modèle, l'installation et les composantes avant de confirmer la réparation.
+                    nous validons le modèle, l'installation et les composantes avant de confirmer la
+                    réparation.
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     {WINTER_BRANDS.map((b) => (

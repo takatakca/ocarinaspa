@@ -42,10 +42,8 @@ export const getSystemStatus = createServerFn({ method: "GET" })
     if (error || !isAdmin) throw new Response("Forbidden: admin only", { status: 403 });
 
     const has = (v: string | undefined) => Boolean(v && v.trim().length > 0);
-    const gstRateEnv = () =>
-      (process.env.STRIPE_GST_TAX_RATE_ID || "").trim();
-    const qstRateEnv = () =>
-      (process.env.STRIPE_QST_TAX_RATE_ID || "").trim();
+    const gstRateEnv = () => (process.env.STRIPE_GST_TAX_RATE_ID || "").trim();
+    const qstRateEnv = () => (process.env.STRIPE_QST_TAX_RATE_ID || "").trim();
     const stripeSecret = has(process.env.STRIPE_SECRET_KEY);
     const stripePublishableKey = has(
       process.env.STRIPE_PUBLISHABLE_KEY || process.env.VITE_STRIPE_PUBLISHABLE_KEY,
@@ -61,7 +59,9 @@ export const getSystemStatus = createServerFn({ method: "GET" })
       try {
         const { getStripe, verifyStripeTaxRates } = await import("./stripe.server");
         const stripe = getStripe();
-        const account = await (stripe.accounts.retrieve as unknown as () => Promise<{ id: string }>)();
+        const account = await (
+          stripe.accounts.retrieve as unknown as () => Promise<{ id: string }>
+        )();
         stripeApiReachable = Boolean(account?.id);
         stripeAccountMatches = Boolean(expectedAccount && account?.id === expectedAccount);
 
@@ -81,10 +81,22 @@ export const getSystemStatus = createServerFn({ method: "GET" })
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const checks = await Promise.all([
-        supabaseAdmin.from("business_events" as any).select("id", { head: true, count: "exact" }).limit(1),
-        supabaseAdmin.from("stripe_webhook_events" as any).select("event_id", { head: true, count: "exact" }).limit(1),
-        supabaseAdmin.from("payment_experience_tokens" as any).select("id", { head: true, count: "exact" }).limit(1),
-        supabaseAdmin.from("automation_tasks" as any).select("id", { head: true, count: "exact" }).limit(1),
+        supabaseAdmin
+          .from("business_events" as any)
+          .select("id", { head: true, count: "exact" })
+          .limit(1),
+        supabaseAdmin
+          .from("stripe_webhook_events" as any)
+          .select("event_id", { head: true, count: "exact" })
+          .limit(1),
+        supabaseAdmin
+          .from("payment_experience_tokens" as any)
+          .select("id", { head: true, count: "exact" })
+          .limit(1),
+        supabaseAdmin
+          .from("automation_tasks" as any)
+          .select("id", { head: true, count: "exact" })
+          .limit(1),
       ]);
       hardeningMigrationApplied = checks.every((r) => !r.error);
       const creditCheck = await supabaseAdmin
@@ -110,8 +122,12 @@ export const getSystemStatus = createServerFn({ method: "GET" })
       stripeLiveMode: (process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_live_"),
       stripeKeyModesMatch: (() => {
         const secret = process.env.STRIPE_SECRET_KEY ?? "";
-        const pub = process.env.STRIPE_PUBLISHABLE_KEY || process.env.VITE_STRIPE_PUBLISHABLE_KEY || "";
-        return (secret.startsWith("sk_live_") && pub.startsWith("pk_live_")) || (secret.startsWith("sk_test_") && pub.startsWith("pk_test_"));
+        const pub =
+          process.env.STRIPE_PUBLISHABLE_KEY || process.env.VITE_STRIPE_PUBLISHABLE_KEY || "";
+        return (
+          (secret.startsWith("sk_live_") && pub.startsWith("pk_live_")) ||
+          (secret.startsWith("sk_test_") && pub.startsWith("pk_test_"))
+        );
       })(),
       interacEmail: has(process.env.INTERAC_RECIPIENT_EMAIL),
       interacName: has(process.env.INTERAC_RECIPIENT_NAME),
@@ -134,11 +150,14 @@ export const getSystemStatus = createServerFn({ method: "GET" })
       automationCronSecret: has(process.env.AUTOMATION_CRON_SECRET_V2),
       creditRedemptionMigrationApplied,
       refundReconciliationMigrationApplied,
-      emailDelivery: has(process.env.SMTP_HOST) && has(process.env.SMTP_USER) && has(process.env.SMTP_PASSWORD) && has(process.env.SMTP_FROM || process.env.EMAIL_FROM),
+      emailDelivery:
+        has(process.env.SMTP_HOST) &&
+        has(process.env.SMTP_USER) &&
+        has(process.env.SMTP_PASSWORD) &&
+        has(process.env.SMTP_FROM || process.env.EMAIL_FROM),
       adminAccessVerified: true,
     };
   });
-
 
 export const runAdminReconciliation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

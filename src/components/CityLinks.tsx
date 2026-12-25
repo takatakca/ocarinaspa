@@ -19,9 +19,7 @@ export function CityLinks() {
     <section className="bg-surface">
       <div className="container mx-auto px-4 py-14">
         <div className="max-w-3xl">
-          <p className="text-brand font-semibold uppercase text-sm tracking-wide">
-            Service local
-          </p>
+          <p className="text-brand font-semibold uppercase text-sm tracking-wide">Service local</p>
           <h2 className="mt-3 font-display text-3xl md:text-4xl font-bold text-foreground">
             Réparation de spa près de chez vous
           </h2>

@@ -62,7 +62,11 @@ export const findInvoice = createServerFn({ method: "POST" })
     // Publishable keys are designed for browser use; the secret key remains server-only.
     const { stripeModesMatch } = await import("./stripe.server");
     const configuredPublishableKey =
-      (process.env.STRIPE_PUBLISHABLE_KEY || process.env.VITE_STRIPE_PUBLISHABLE_KEY || "").trim() || null;
+      (
+        process.env.STRIPE_PUBLISHABLE_KEY ||
+        process.env.VITE_STRIPE_PUBLISHABLE_KEY ||
+        ""
+      ).trim() || null;
     const stripePublishableKey = stripeModesMatch() ? configuredPublishableKey : null;
     const paymentElementReady = Boolean(
       payable && paymentClientSecret && stripePublishableKey && experienceToken,
@@ -74,7 +78,7 @@ export const findInvoice = createServerFn({ method: "POST" })
       {
         stripe_invoice_id: invoice.id,
         stripe_customer_id:
-          typeof invoice.customer === "string" ? invoice.customer : customer?.id ?? null,
+          typeof invoice.customer === "string" ? invoice.customer : (customer?.id ?? null),
         invoice_number: invoice.number ?? null,
         customer_name: customer?.name ?? null,
         customer_email: customer?.email ?? invoice.customer_email ?? null,

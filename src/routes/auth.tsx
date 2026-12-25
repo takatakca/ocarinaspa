@@ -47,19 +47,35 @@ function AuthPage() {
         <CardHeader>
           <CardTitle>Connexion administration</CardTitle>
           <CardDescription>
-            Accès réservé à l'équipe Ocarina Spa. Les comptes administrateurs sont créés ou invités par l'administrateur du projet.{" "}
-            <Link to="/" className="text-brand hover:underline">Retour au site</Link>
+            Accès réservé à l'équipe Ocarina Spa. Les comptes administrateurs sont créés ou invités
+            par l'administrateur du projet.{" "}
+            <Link to="/" className="text-brand hover:underline">
+              Retour au site
+            </Link>
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="text-sm font-medium">Courriel</label>
-              <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
+              <Input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
+              />
             </div>
             <div>
               <label className="text-sm font-medium">Mot de passe</label>
-              <Input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+              <Input
+                type="password"
+                required
+                minLength={8}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+              />
             </div>
             <Button type="submit" disabled={loading} className="w-full">
               {loading ? "Connexion…" : "Se connecter"}

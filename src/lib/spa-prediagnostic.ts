@@ -61,7 +61,8 @@ export function preDiagnose(input: PreDiagnosticInput): PreDiagnostic {
   const notHeating = input.heating === "non" || input.heating === "intermittent";
   const pumpDown = input.pump_works === "non";
   const overheating = code?.code === "OH" || code?.code === "HL";
-  const freeze = !overheating &&
+  const freeze =
+    !overheating &&
     (code?.code === "ICE" || hasAny(text, FREEZE_WORDS) || (input.heating === "non" && pumpDown));
   const leak = hasAny(text, LEAK_WORDS);
 
@@ -108,7 +109,8 @@ export function preDiagnose(input: PreDiagnosticInput): PreDiagnostic {
     actions.push(
       "Notez quand le bruit se produit (démarrage, haute vitesse) et vérifiez le niveau d'eau.",
     );
-  if (leak && !danger) actions.push("Notez où l'eau s'accumule et à quelle vitesse le niveau baisse.");
+  if (leak && !danger)
+    actions.push("Notez où l'eau s'accumule et à quelle vitesse le niveau baisse.");
   actions.push("Notez le code et les messages affichés au panneau pour le technicien.");
 
   const urgency: PreDiagnostic["urgency"] =
@@ -123,7 +125,10 @@ export function preDiagnose(input: PreDiagnosticInput): PreDiagnostic {
     `Pré-diagnostic automatique pour votre spa ${input.brand}, établi sans inspection.`,
   ];
   // The reference's repair actions are for technicians, not customer instructions.
-  if (code) parts.push(`${code.title} : ${code.meaning} Un technicien doit confirmer la cause avant toute réparation.`);
+  if (code)
+    parts.push(
+      `${code.title} : ${code.meaning} Un technicien doit confirmer la cause avant toute réparation.`,
+    );
   else if (input.error_code?.trim())
     parts.push(
       `Le code « ${input.error_code.trim()} » ne figure pas dans notre référence : un technicien le vérifiera.`,

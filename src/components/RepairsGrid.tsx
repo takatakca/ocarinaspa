@@ -13,16 +13,52 @@ import ouvertureImg from "@/assets/spa-winter-quebec.jpg";
 import fermetureImg from "@/assets/avant-apres-hiver.jpg";
 
 const REPAIRS = [
-  { img: fuiteImg, title: "Réparation de fuite", desc: "Joints, plomberie PVC, raccords, jets qui coulent." },
-  { img: pompeImg, title: "Changement de pompe", desc: "Pompes Waterway, LX, Aqua-Flo neuves ou remises à neuf." },
-  { img: chauffeImg, title: "Remplacement chauffe-eau", desc: "Élément, tube de chauffe, kit complet." },
+  {
+    img: fuiteImg,
+    title: "Réparation de fuite",
+    desc: "Joints, plomberie PVC, raccords, jets qui coulent.",
+  },
+  {
+    img: pompeImg,
+    title: "Changement de pompe",
+    desc: "Pompes Waterway, LX, Aqua-Flo neuves ou remises à neuf.",
+  },
+  {
+    img: chauffeImg,
+    title: "Remplacement chauffe-eau",
+    desc: "Élément, tube de chauffe, kit complet.",
+  },
   { img: packImg, title: "Pack électronique", desc: "Balboa, Gecko — diagnostic et remplacement." },
-  { img: panneauImg, title: "Panneau de contrôle", desc: "Topside qui clignote, boutons morts, écran noir." },
-  { img: gfciImg, title: "GFCI / disjoncteur", desc: "Disjoncteur qui saute à répétition — diagnostic complet." },
-  { img: jetsImg, title: "Jets non fonctionnels", desc: "Air, débit, pression — diagnostic de la plomberie." },
-  { img: panneauImg, title: "Codes FLO / DR / OH", desc: "Décodage et correction des codes Balboa et Gecko." },
-  { img: ouvertureImg, title: "Ouverture de spa", desc: "Démarrage saisonnier, mise en service complète." },
-  { img: fermetureImg, title: "Fermeture de spa", desc: "Hivernation, protection de la plomberie contre le gel." },
+  {
+    img: panneauImg,
+    title: "Panneau de contrôle",
+    desc: "Topside qui clignote, boutons morts, écran noir.",
+  },
+  {
+    img: gfciImg,
+    title: "GFCI / disjoncteur",
+    desc: "Disjoncteur qui saute à répétition — diagnostic complet.",
+  },
+  {
+    img: jetsImg,
+    title: "Jets non fonctionnels",
+    desc: "Air, débit, pression — diagnostic de la plomberie.",
+  },
+  {
+    img: panneauImg,
+    title: "Codes FLO / DR / OH",
+    desc: "Décodage et correction des codes Balboa et Gecko.",
+  },
+  {
+    img: ouvertureImg,
+    title: "Ouverture de spa",
+    desc: "Démarrage saisonnier, mise en service complète.",
+  },
+  {
+    img: fermetureImg,
+    title: "Fermeture de spa",
+    desc: "Hivernation, protection de la plomberie contre le gel.",
+  },
 ];
 
 export function RepairsGrid() {
@@ -37,8 +73,8 @@ export function RepairsGrid() {
             Réparations de spa que nous effectuons au Québec
           </h2>
           <p className="mt-4 text-muted-foreground">
-            Intervention sur des systèmes courants Balboa, Gecko, Waterway et LX. Diagnostic clair et
-            réparation sur place lorsque la pièce, le modèle et l’accès le permettent.
+            Intervention sur des systèmes courants Balboa, Gecko, Waterway et LX. Diagnostic clair
+            et réparation sur place lorsque la pièce, le modèle et l’accès le permettent.
           </p>
         </div>
 

@@ -1,14 +1,19 @@
 import type Stripe from "stripe";
 
 export function normalizeContact(s: string) {
-  return s.trim().toLowerCase().replace(/\s+|[-().]/g, "");
+  return s
+    .trim()
+    .toLowerCase()
+    .replace(/\s+|[-().]/g, "");
 }
 
 export function lastDigits(s: string, n: number) {
   return s.replace(/\D/g, "").slice(-n);
 }
 
-export async function retrieveInvoiceByNumberOrId(invoiceNumber: string): Promise<Stripe.Invoice | null> {
+export async function retrieveInvoiceByNumberOrId(
+  invoiceNumber: string,
+): Promise<Stripe.Invoice | null> {
   const { getStripe } = await import("./stripe.server");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const stripe = getStripe();
@@ -24,7 +29,9 @@ export async function retrieveInvoiceByNumberOrId(invoiceNumber: string): Promis
     const stripeId = (local as any)?.stripe_invoice_id as string | undefined;
     if (stripeId) {
       try {
-        return await stripe.invoices.retrieve(stripeId, { expand: ["customer", "confirmation_secret"] });
+        return await stripe.invoices.retrieve(stripeId, {
+          expand: ["customer", "confirmation_secret"],
+        });
       } catch (err) {
         console.error("[invoice] local->Stripe retrieve failed", err);
       }
@@ -56,7 +63,9 @@ export async function retrieveInvoiceByNumberOrId(invoiceNumber: string): Promis
 }
 
 export function customerFromInvoice(invoice: Stripe.Invoice): Stripe.Customer | null {
-  return typeof invoice.customer === "object" && invoice.customer && !("deleted" in invoice.customer)
+  return typeof invoice.customer === "object" &&
+    invoice.customer &&
+    !("deleted" in invoice.customer)
     ? (invoice.customer as Stripe.Customer)
     : null;
 }
@@ -67,7 +76,9 @@ export function invoiceIdentityMatches(invoice: Stripe.Invoice, emailOrPhone: st
   const candidatePhone = customer?.phone || "";
   const looksLikeEmail = emailOrPhone.includes("@");
   if (looksLikeEmail) {
-    return candidateEmail !== "" && normalizeContact(candidateEmail) === normalizeContact(emailOrPhone);
+    return (
+      candidateEmail !== "" && normalizeContact(candidateEmail) === normalizeContact(emailOrPhone)
+    );
   }
   // Requiring 10 digits materially reduces invoice-number enumeration versus a 7-digit suffix.
   const inputDigits = lastDigits(emailOrPhone, 10);

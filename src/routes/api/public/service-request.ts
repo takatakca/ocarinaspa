@@ -37,9 +37,17 @@ export const Route = createFileRoute("/api/public/service-request")({
         }
         const data = parsed.data;
         const { consumePublicRateLimit } = await import("@/lib/public-security.server");
-        const allowed = await consumePublicRateLimit("service_request", 8, 15 * 60, data.email.toLowerCase());
+        const allowed = await consumePublicRateLimit(
+          "service_request",
+          8,
+          15 * 60,
+          data.email.toLowerCase(),
+        );
         if (!allowed) {
-          return Response.json({ error: "Trop de demandes. Réessayez plus tard." }, { status: 429 });
+          return Response.json(
+            { error: "Trop de demandes. Réessayez plus tard." },
+            { status: 429 },
+          );
         }
         const payload = {
           ...data,
@@ -62,7 +70,12 @@ export const Route = createFileRoute("/api/public/service-request")({
             entityId: id,
             eventType: "service_request.created",
             actorType: "customer",
-            payload: { city: data.city, serviceType: data.service_type, spaBrand: data.spa_brand ?? null, urgency: data.urgency ?? null },
+            payload: {
+              city: data.city,
+              serviceType: data.service_type,
+              spaBrand: data.spa_brand ?? null,
+              urgency: data.urgency ?? null,
+            },
           });
         }
 
@@ -73,21 +86,24 @@ export const Route = createFileRoute("/api/public/service-request")({
           console.error("Email dispatch failed (non-blocking)", e);
           if (id) {
             const message = e instanceof Error ? e.message : String(e);
-            await supabaseAdmin.from("automation_tasks" as any).upsert({
-              task_type: "service_request_delivery",
-              idempotency_key: `service-request-delivery:${id}`,
-              status: "needs_delivery",
-              instruction: "Notifier l'équipe et confirmer la réception de la demande client.",
-              input: {
-                serviceRequestId: id,
-                customerName: data.full_name,
-                customerEmail: data.email,
-                customerPhone: data.phone,
-                city: data.city,
-                serviceType: data.service_type,
-              },
-              error_message: message.slice(0, 2000),
-            } as any, { onConflict: "idempotency_key", ignoreDuplicates: false });
+            await supabaseAdmin.from("automation_tasks" as any).upsert(
+              {
+                task_type: "service_request_delivery",
+                idempotency_key: `service-request-delivery:${id}`,
+                status: "needs_delivery",
+                instruction: "Notifier l'équipe et confirmer la réception de la demande client.",
+                input: {
+                  serviceRequestId: id,
+                  customerName: data.full_name,
+                  customerEmail: data.email,
+                  customerPhone: data.phone,
+                  city: data.city,
+                  serviceType: data.service_type,
+                },
+                error_message: message.slice(0, 2000),
+              } as any,
+              { onConflict: "idempotency_key", ignoreDuplicates: false },
+            );
             const { appendBusinessEvent } = await import("@/lib/business-events.server");
             await appendBusinessEvent({
               entityType: "service_request",
@@ -135,7 +151,8 @@ async function dispatchEmails(req: {
   const { enqueueTransactionalEmail } = await import("@/lib/email-queue.server");
   const undelivered: string[] = [];
   const send = async (message: { to: string; subject: string; html: string; text: string }) => {
-    if (!(await enqueueTransactionalEmail(message))) undelivered.push(message.to === adminEmail ? "admin" : "customer");
+    if (!(await enqueueTransactionalEmail(message)))
+      undelivered.push(message.to === adminEmail ? "admin" : "customer");
   };
 
   const adminHtml =

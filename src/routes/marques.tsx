@@ -31,9 +31,7 @@ export const Route = createFileRoute("/marques")({
     scripts: [
       {
         type: "application/ld+json",
-        children: JSON.stringify(
-          localBusinessSchema({ areaName: "Québec" }),
-        ),
+        children: JSON.stringify(localBusinessSchema({ areaName: "Québec" })),
       },
       {
         type: "application/ld+json",
@@ -75,13 +73,13 @@ function MarquesPage() {
               Marques de spas que nous réparons au Québec
             </h1>
             <p className="mt-5 text-lg text-muted-foreground">
-              Ocarina Spa intervient sur plusieurs grandes marques de spas présentes au Québec, incluant
-              Jacuzzi, Hydropool, Arctic Spas, Beachcomber, Sundance Spas, Maax Spas, Vita Spa,
-              Bullfrog Spas, Master Spas, Hot Spring, Caldera, Coast Spas et plusieurs autres.
+              Ocarina Spa intervient sur plusieurs grandes marques de spas présentes au Québec,
+              incluant Jacuzzi, Hydropool, Arctic Spas, Beachcomber, Sundance Spas, Maax Spas, Vita
+              Spa, Bullfrog Spas, Master Spas, Hot Spring, Caldera, Coast Spas et plusieurs autres.
               Même si les marques sont différentes, plusieurs spas utilisent des composantes
               communes comme Balboa, Gecko, Waterway ou LX. Nous pouvons donc diagnostiquer et
-              réparer les problèmes fréquents : chauffage, pompe, fuite, jets, panneau de
-              contrôle, pack électronique, filtration, ozonateur et problèmes électriques.
+              réparer les problèmes fréquents : chauffage, pompe, fuite, jets, panneau de contrôle,
+              pack électronique, filtration, ozonateur et problèmes électriques.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
               <a
@@ -127,13 +125,13 @@ function MarquesPage() {
               Réparation de spa usagé acheté sur Marketplace
             </h2>
             <p className="mt-4 text-muted-foreground">
-              Vous venez d'acheter un spa usagé sur Marketplace ou Kijiji ? Nous offrons un
-              service de diagnostic, remise en service et réparation selon la marque, le modèle,
-              l'état du spa et la disponibilité des composantes.
+              Vous venez d'acheter un spa usagé sur Marketplace ou Kijiji ? Nous offrons un service
+              de diagnostic, remise en service et réparation selon la marque, le modèle, l'état du
+              spa et la disponibilité des composantes.
             </p>
             <p className="mt-3 text-muted-foreground">
-              Service de réparation de spa à Montréal, Laval, Trois-Rivières, Québec et
-              partout dans la province.
+              Service de réparation de spa à Montréal, Laval, Trois-Rivières, Québec et partout dans
+              la province.
             </p>
           </div>
         </div>

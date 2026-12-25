@@ -57,29 +57,46 @@ export async function createStripeInvoiceCore(
   const qstTaxRateId = (process.env.STRIPE_QST_TAX_RATE_ID || "").trim();
   if (data.applyTaxes && isLive) {
     if (!gstRegistration || !qstRegistration || !gstTaxRateId || !qstTaxRateId) {
-      throw new Error("Facturation taxes non prête en production : configurez les numéros TPS/TVQ et les Tax Rate IDs Stripe avant de créer une facture taxable.");
+      throw new Error(
+        "Facturation taxes non prête en production : configurez les numéros TPS/TVQ et les Tax Rate IDs Stripe avant de créer une facture taxable.",
+      );
     }
     const { assertTaxRatesUsable } = await import("./stripe.server");
     await assertTaxRatesUsable();
   }
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  type ClaimedCredit = { id: string; credit_code: string; credit_value_cents: number; currency: string; expires_at: string };
+  type ClaimedCredit = {
+    id: string;
+    credit_code: string;
+    credit_value_cents: number;
+    currency: string;
+    expires_at: string;
+  };
   let claimedCredit: ClaimedCredit | null = null;
   const requestedCreditCode = (data.creditCode ?? "").trim();
   if (requestedCreditCode) {
-    const { data: claimedRows, error: claimError } = await supabaseAdmin.rpc("claim_customer_credit", {
-      p_credit_code: requestedCreditCode,
-      p_customer_email: data.customerEmail,
-      p_request_id: requestId,
-    });
-    if (claimError) throw new Error(`Impossible de réserver le crédit client: ${claimError.message}`);
-    claimedCredit = ((claimedRows as ClaimedCredit[] | null)?.[0] ?? null);
+    const { data: claimedRows, error: claimError } = await supabaseAdmin.rpc(
+      "claim_customer_credit",
+      {
+        p_credit_code: requestedCreditCode,
+        p_customer_email: data.customerEmail,
+        p_request_id: requestId,
+      },
+    );
+    if (claimError)
+      throw new Error(`Impossible de réserver le crédit client: ${claimError.message}`);
+    claimedCredit = (claimedRows as ClaimedCredit[] | null)?.[0] ?? null;
     if (!claimedCredit) {
-      throw new Error("Crédit invalide, expiré, déjà utilisé, réservé, ou associé à un autre courriel.");
+      throw new Error(
+        "Crédit invalide, expiré, déjà utilisé, réservé, ou associé à un autre courriel.",
+      );
     }
     if ((claimedCredit.currency ?? "cad").toLowerCase() !== "cad") {
-      await supabaseAdmin.rpc("release_customer_credit", { p_credit_id: claimedCredit.id, p_request_id: requestId });
+      await supabaseAdmin.rpc("release_customer_credit", {
+        p_credit_id: claimedCredit.id,
+        p_request_id: requestId,
+      });
       throw new Error("Ce crédit n’est pas libellé en dollars canadiens.");
     }
   }
@@ -115,166 +132,190 @@ export async function createStripeInvoiceCore(
 
   const subtotalCents = Math.round(data.amountBeforeTax * 100);
   if (claimedCredit && claimedCredit.credit_value_cents > subtotalCents) {
-    await supabaseAdmin.rpc("release_customer_credit", { p_credit_id: claimedCredit.id, p_request_id: requestId });
-    throw new Error("Le crédit dépasse le montant avant taxes de cette facture. Utilisez-le sur une facture d’un montant égal ou supérieur.");
+    await supabaseAdmin.rpc("release_customer_credit", {
+      p_credit_id: claimedCredit.id,
+      p_request_id: requestId,
+    });
+    throw new Error(
+      "Le crédit dépasse le montant avant taxes de cette facture. Utilisez-le sur une facture d’un montant égal ou supérieur.",
+    );
   }
 
   let createdInvoiceId: string | null = null;
   let finalizedSuccessfully = false;
   try {
-  const invoice = await stripe.invoices.create(
-    {
-      customer: customer.id,
-      collection_method: "send_invoice",
-      days_until_due: data.daysUntilDue ?? 15,
-      description: data.description,
-      footer: data.notes || undefined,
-      currency: "cad",
-      auto_advance: false,
-      custom_fields: [
-        ...(gstRegistration ? [{ name: "No TPS", value: gstRegistration }] : []),
-        ...(qstRegistration ? [{ name: "No TVQ", value: qstRegistration }] : []),
-      ],
-      metadata: {
-        ocarina_source: "website_admin",
-        ocarina_request_id: requestId,
+    const invoice = await stripe.invoices.create(
+      {
+        customer: customer.id,
+        collection_method: "send_invoice",
+        days_until_due: data.daysUntilDue ?? 15,
+        description: data.description,
+        footer: data.notes || undefined,
+        currency: "cad",
+        auto_advance: false,
+        custom_fields: [
+          ...(gstRegistration ? [{ name: "No TPS", value: gstRegistration }] : []),
+          ...(qstRegistration ? [{ name: "No TVQ", value: qstRegistration }] : []),
+        ],
+        metadata: {
+          ocarina_source: "website_admin",
+          ocarina_request_id: requestId,
+        },
       },
-    },
-    { idempotencyKey: `${requestId}:invoice-create` },
-  );
-  createdInvoiceId = invoice.id;
+      { idempotencyKey: `${requestId}:invoice-create` },
+    );
+    createdInvoiceId = invoice.id;
 
-  await stripe.invoiceItems.create(
-    {
-      customer: customer.id,
-      invoice: invoice.id,
-      amount: subtotalCents,
-      currency: "cad",
-      description: data.description,
-      tax_rates: data.applyTaxes && gstTaxRateId && qstTaxRateId ? [gstTaxRateId, qstTaxRateId] : undefined,
-    },
-    { idempotencyKey: `${requestId}:item-service` },
-  );
-
-  if (claimedCredit) {
     await stripe.invoiceItems.create(
       {
         customer: customer.id,
         invoice: invoice.id,
-        amount: -claimedCredit.credit_value_cents,
+        amount: subtotalCents,
         currency: "cad",
-        description: `Crédit Ocarina Spa ${claimedCredit.credit_code}`,
-        metadata: { ocarina_credit_id: claimedCredit.id, ocarina_credit_code: claimedCredit.credit_code },
+        description: data.description,
+        tax_rates:
+          data.applyTaxes && gstTaxRateId && qstTaxRateId
+            ? [gstTaxRateId, qstTaxRateId]
+            : undefined,
       },
-      { idempotencyKey: `${requestId}:item-credit:${claimedCredit.id}` },
+      { idempotencyKey: `${requestId}:item-service` },
     );
-  }
 
-  if (data.applyTaxes && (!gstTaxRateId || !qstTaxRateId)) {
-    // Test/dev fallback only. Live mode is blocked above until real Stripe tax rates are configured.
-    const gst = Math.round(subtotalCents * 0.05);
-    const qst = Math.round(subtotalCents * 0.09975);
-    await stripe.invoiceItems.create(
-      {
-        customer: customer.id,
-        invoice: invoice.id,
-        amount: gst,
-        currency: "cad",
-        description: "TPS (5%)",
-      },
-      { idempotencyKey: `${requestId}:item-gst` },
-    );
-    await stripe.invoiceItems.create(
-      {
-        customer: customer.id,
-        invoice: invoice.id,
-        amount: qst,
-        currency: "cad",
-        description: "TVQ (9.975%)",
-      },
-      { idempotencyKey: `${requestId}:item-qst` },
-    );
-  }
-
-  const finalized = await stripe.invoices.finalizeInvoice(
-    invoice.id,
-    {},
-    { idempotencyKey: `${requestId}:invoice-finalize` },
-  );
-  finalizedSuccessfully = true;
-
-  const { error: persistError } = await supabaseAdmin.from("stripe_invoices").upsert(
-    {
-      stripe_invoice_id: finalized.id,
-      stripe_customer_id: customer.id,
-      invoice_number: finalized.number ?? null,
-      customer_name: customer.name ?? data.customerName,
-      customer_email: customer.email ?? data.customerEmail,
-      customer_phone: customer.phone ?? data.customerPhone ?? null,
-      description: data.description,
-      amount_cents: finalized.amount_due ?? subtotalCents,
-      currency: finalized.currency ?? "cad",
-      status: finalized.status ?? "open",
-      hosted_invoice_url: finalized.hosted_invoice_url ?? null,
-      invoice_pdf: finalized.invoice_pdf ?? null,
-    },
-    { onConflict: "stripe_invoice_id" },
-  );
-  if (persistError) throw new Error(`Facture créée dans Stripe, mais sauvegarde locale échouée: ${persistError.message}`);
-
-  if (claimedCredit) {
-    const { data: consumed, error: consumeError } = await supabaseAdmin.rpc("consume_customer_credit", {
-      p_credit_id: claimedCredit.id,
-      p_request_id: requestId,
-    });
-    if (consumeError || consumed !== true) {
-      // The Stripe invoice already contains the credit. Keep the DB credit reserved
-      // (never reactivate it automatically) and surface a durable admin checkpoint.
-      await supabaseAdmin.from("automation_tasks").upsert(
+    if (claimedCredit) {
+      await stripe.invoiceItems.create(
         {
-          task_type: "credit_recovery",
-          status: "needs_attention",
-          idempotency_key: `credit-recovery:${requestId}`,
-          instruction: `Vérifier le crédit ${claimedCredit.credit_code} appliqué à la facture ${finalized.number ?? finalized.id}`,
-          input: { creditId: claimedCredit.id, creditCode: claimedCredit.credit_code, invoiceId: finalized.id, requestId },
-          error_message: consumeError?.message ?? "Le crédit n’a pas pu être marqué utilisé après finalisation Stripe.",
-        } as any,
-        { onConflict: "idempotency_key" },
+          customer: customer.id,
+          invoice: invoice.id,
+          amount: -claimedCredit.credit_value_cents,
+          currency: "cad",
+          description: `Crédit Ocarina Spa ${claimedCredit.credit_code}`,
+          metadata: {
+            ocarina_credit_id: claimedCredit.id,
+            ocarina_credit_code: claimedCredit.credit_code,
+          },
+        },
+        { idempotencyKey: `${requestId}:item-credit:${claimedCredit.id}` },
       );
     }
-  }
 
-  const { appendBusinessEvent } = await import("./business-events.server");
-  await appendBusinessEvent({
-    entityType: "invoice",
-    entityId: finalized.id,
-    eventType: "invoice.created",
-    actorType: actor?.actorType ?? "admin",
-    actorId: actor?.userId ?? null,
-    correlationId: requestId,
-    payload: {
+    if (data.applyTaxes && (!gstTaxRateId || !qstTaxRateId)) {
+      // Test/dev fallback only. Live mode is blocked above until real Stripe tax rates are configured.
+      const gst = Math.round(subtotalCents * 0.05);
+      const qst = Math.round(subtotalCents * 0.09975);
+      await stripe.invoiceItems.create(
+        {
+          customer: customer.id,
+          invoice: invoice.id,
+          amount: gst,
+          currency: "cad",
+          description: "TPS (5%)",
+        },
+        { idempotencyKey: `${requestId}:item-gst` },
+      );
+      await stripe.invoiceItems.create(
+        {
+          customer: customer.id,
+          invoice: invoice.id,
+          amount: qst,
+          currency: "cad",
+          description: "TVQ (9.975%)",
+        },
+        { idempotencyKey: `${requestId}:item-qst` },
+      );
+    }
+
+    const finalized = await stripe.invoices.finalizeInvoice(
+      invoice.id,
+      {},
+      { idempotencyKey: `${requestId}:invoice-finalize` },
+    );
+    finalizedSuccessfully = true;
+
+    const { error: persistError } = await supabaseAdmin.from("stripe_invoices").upsert(
+      {
+        stripe_invoice_id: finalized.id,
+        stripe_customer_id: customer.id,
+        invoice_number: finalized.number ?? null,
+        customer_name: customer.name ?? data.customerName,
+        customer_email: customer.email ?? data.customerEmail,
+        customer_phone: customer.phone ?? data.customerPhone ?? null,
+        description: data.description,
+        amount_cents: finalized.amount_due ?? subtotalCents,
+        currency: finalized.currency ?? "cad",
+        status: finalized.status ?? "open",
+        hosted_invoice_url: finalized.hosted_invoice_url ?? null,
+        invoice_pdf: finalized.invoice_pdf ?? null,
+      },
+      { onConflict: "stripe_invoice_id" },
+    );
+    if (persistError)
+      throw new Error(
+        `Facture créée dans Stripe, mais sauvegarde locale échouée: ${persistError.message}`,
+      );
+
+    if (claimedCredit) {
+      const { data: consumed, error: consumeError } = await supabaseAdmin.rpc(
+        "consume_customer_credit",
+        {
+          p_credit_id: claimedCredit.id,
+          p_request_id: requestId,
+        },
+      );
+      if (consumeError || consumed !== true) {
+        // The Stripe invoice already contains the credit. Keep the DB credit reserved
+        // (never reactivate it automatically) and surface a durable admin checkpoint.
+        await supabaseAdmin.from("automation_tasks").upsert(
+          {
+            task_type: "credit_recovery",
+            status: "needs_attention",
+            idempotency_key: `credit-recovery:${requestId}`,
+            instruction: `Vérifier le crédit ${claimedCredit.credit_code} appliqué à la facture ${finalized.number ?? finalized.id}`,
+            input: {
+              creditId: claimedCredit.id,
+              creditCode: claimedCredit.credit_code,
+              invoiceId: finalized.id,
+              requestId,
+            },
+            error_message:
+              consumeError?.message ??
+              "Le crédit n’a pas pu être marqué utilisé après finalisation Stripe.",
+          } as any,
+          { onConflict: "idempotency_key" },
+        );
+      }
+    }
+
+    const { appendBusinessEvent } = await import("./business-events.server");
+    await appendBusinessEvent({
+      entityType: "invoice",
+      entityId: finalized.id,
+      eventType: "invoice.created",
+      actorType: actor?.actorType ?? "admin",
+      actorId: actor?.userId ?? null,
+      correlationId: requestId,
+      payload: {
+        invoiceNumber: finalized.number ?? null,
+        customerId: customer.id,
+        amountDueCents: finalized.amount_due ?? subtotalCents,
+        currency: finalized.currency ?? "cad",
+        taxesApplied: data.applyTaxes,
+        appliedCreditCode: claimedCredit?.credit_code ?? null,
+        appliedCreditCents: claimedCredit?.credit_value_cents ?? 0,
+      },
+    });
+
+    return {
+      invoiceId: finalized.id,
       invoiceNumber: finalized.number ?? null,
-      customerId: customer.id,
+      status: finalized.status ?? "open",
       amountDueCents: finalized.amount_due ?? subtotalCents,
       currency: finalized.currency ?? "cad",
-      taxesApplied: data.applyTaxes,
+      hostedInvoiceUrl: finalized.hosted_invoice_url ?? null,
+      invoicePdf: finalized.invoice_pdf ?? null,
+      customerId: customer.id,
       appliedCreditCode: claimedCredit?.credit_code ?? null,
       appliedCreditCents: claimedCredit?.credit_value_cents ?? 0,
-    },
-  });
-
-  return {
-    invoiceId: finalized.id,
-    invoiceNumber: finalized.number ?? null,
-    status: finalized.status ?? "open",
-    amountDueCents: finalized.amount_due ?? subtotalCents,
-    currency: finalized.currency ?? "cad",
-    hostedInvoiceUrl: finalized.hosted_invoice_url ?? null,
-    invoicePdf: finalized.invoice_pdf ?? null,
-    customerId: customer.id,
-    appliedCreditCode: claimedCredit?.credit_code ?? null,
-    appliedCreditCents: claimedCredit?.credit_value_cents ?? 0,
-  };
+    };
   } catch (error) {
     if (claimedCredit && !finalizedSuccessfully) {
       // Release only when we can prove the Stripe invoice was not finalized. If a
@@ -292,7 +333,10 @@ export async function createStripeInvoiceCore(
         }
       }
       if (safeToRelease) {
-        await supabaseAdmin.rpc("release_customer_credit", { p_credit_id: claimedCredit.id, p_request_id: requestId });
+        await supabaseAdmin.rpc("release_customer_credit", {
+          p_credit_id: claimedCredit.id,
+          p_request_id: requestId,
+        });
       } else {
         await supabaseAdmin.from("automation_tasks").upsert(
           {
@@ -300,8 +344,14 @@ export async function createStripeInvoiceCore(
             status: "needs_attention",
             idempotency_key: `credit-recovery:${requestId}`,
             instruction: `Vérifier la réservation du crédit ${claimedCredit.credit_code}`,
-            input: { creditId: claimedCredit.id, creditCode: claimedCredit.credit_code, invoiceId: createdInvoiceId, requestId },
-            error_message: "Création interrompue après création Stripe; le crédit reste réservé par sécurité.",
+            input: {
+              creditId: claimedCredit.id,
+              creditCode: claimedCredit.credit_code,
+              invoiceId: createdInvoiceId,
+              requestId,
+            },
+            error_message:
+              "Création interrompue après création Stripe; le crédit reste réservé par sécurité.",
           } as any,
           { onConflict: "idempotency_key" },
         );

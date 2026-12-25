@@ -23,23 +23,63 @@ const schema = z.object({
 });
 
 const SERVICES = [
-  { value: "Réparation de spa", fr: "Réparation de spa", en: "Hot tub repair", es: "Reparación de spa" },
-  { value: "Entretien de spa", fr: "Entretien de spa", en: "Hot tub maintenance", es: "Mantenimiento de spa" },
+  {
+    value: "Réparation de spa",
+    fr: "Réparation de spa",
+    en: "Hot tub repair",
+    es: "Reparación de spa",
+  },
+  {
+    value: "Entretien de spa",
+    fr: "Entretien de spa",
+    en: "Hot tub maintenance",
+    es: "Mantenimiento de spa",
+  },
   { value: "Vente de spa", fr: "Vente de spa", en: "Spa sales", es: "Venta de spa" },
-  { value: "Installation de spa", fr: "Installation de spa", en: "Spa installation", es: "Instalación de spa" },
+  {
+    value: "Installation de spa",
+    fr: "Installation de spa",
+    en: "Spa installation",
+    es: "Instalación de spa",
+  },
   { value: "Ouverture de spa", fr: "Ouverture de spa", en: "Spa opening", es: "Apertura de spa" },
   { value: "Fermeture de spa", fr: "Fermeture de spa", en: "Spa closing", es: "Cierre de spa" },
-  { value: "Pièces et accessoires", fr: "Pièces et accessoires", en: "Parts and accessories", es: "Piezas y accesorios" },
-  { value: "Nettoyage de piscine", fr: "Nettoyage de piscine", en: "Pool cleaning", es: "Limpieza de piscina" },
-  { value: "Ouverture de piscine", fr: "Ouverture de piscine", en: "Pool opening", es: "Apertura de piscina" },
-  { value: "Fermeture de piscine", fr: "Fermeture de piscine", en: "Pool closing", es: "Cierre de piscina" },
+  {
+    value: "Pièces et accessoires",
+    fr: "Pièces et accessoires",
+    en: "Parts and accessories",
+    es: "Piezas y accesorios",
+  },
+  {
+    value: "Nettoyage de piscine",
+    fr: "Nettoyage de piscine",
+    en: "Pool cleaning",
+    es: "Limpieza de piscina",
+  },
+  {
+    value: "Ouverture de piscine",
+    fr: "Ouverture de piscine",
+    en: "Pool opening",
+    es: "Apertura de piscina",
+  },
+  {
+    value: "Fermeture de piscine",
+    fr: "Fermeture de piscine",
+    en: "Pool closing",
+    es: "Cierre de piscina",
+  },
   { value: "Autre", fr: "Autre", en: "Other", es: "Otro" },
 ] as const;
 
 const URGENCY = [
   { value: "Standard", fr: "Standard", en: "Standard", es: "Estándar" },
   { value: "Sous 48h", fr: "Sous 48h", en: "Within 48 hours", es: "Dentro de 48 horas" },
-  { value: "Urgent — aujourd'hui", fr: "Urgent — aujourd'hui", en: "Urgent — today", es: "Urgente — hoy" },
+  {
+    value: "Urgent — aujourd'hui",
+    fr: "Urgent — aujourd'hui",
+    en: "Urgent — today",
+    es: "Urgente — hoy",
+  },
 ] as const;
 
 const COPY = {
@@ -47,48 +87,111 @@ const COPY = {
     title: "Demande de service",
     intro: "Trois étapes simples pour nous aider à préparer le bon suivi.",
     steps: [
-      ["1. Identifiez le spa", "Indiquez la marque, le modèle et, si accessible, les informations de la plaque signalétique."],
-      ["2. Décrivez la panne", "Ajoutez le code affiché, les symptômes et ce que vous avez déjà observé."],
-      ["3. Ocarina confirme", "Notre équipe examine la demande et vous contacte pour confirmer la prochaine étape."],
+      [
+        "1. Identifiez le spa",
+        "Indiquez la marque, le modèle et, si accessible, les informations de la plaque signalétique.",
+      ],
+      [
+        "2. Décrivez la panne",
+        "Ajoutez le code affiché, les symptômes et ce que vous avez déjà observé.",
+      ],
+      [
+        "3. Ocarina confirme",
+        "Notre équipe examine la demande et vous contacte pour confirmer la prochaine étape.",
+      ],
     ],
-    fullName: "Nom complet *", phone: "Téléphone *", email: "Courriel *", city: "Ville *", postal: "Code postal",
-    service: "Type de service *", brand: "Marque du spa", model: "Modèle (si connu)", urgency: "Urgence",
-    preferredDate: "Date souhaitée", description: "Décrivez le problème, le code affiché et ce que vous observez",
+    fullName: "Nom complet *",
+    phone: "Téléphone *",
+    email: "Courriel *",
+    city: "Ville *",
+    postal: "Code postal",
+    service: "Type de service *",
+    brand: "Marque du spa",
+    model: "Modèle (si connu)",
+    urgency: "Urgence",
+    preferredDate: "Date souhaitée",
+    description: "Décrivez le problème, le code affiché et ce que vous observez",
     consent: "J'accepte d'être contacté par Ocarina Spa au sujet de ma demande.",
-    privacy: "Politique de confidentialité", choose: "Choisir...", submit: "Envoyer ma demande", submitting: "Envoi en cours...",
-    validation: "Veuillez vérifier les champs obligatoires.", success: "Demande envoyée ! Nous vous contactons rapidement.",
+    privacy: "Politique de confidentialité",
+    choose: "Choisir...",
+    submit: "Envoyer ma demande",
+    submitting: "Envoi en cours...",
+    validation: "Veuillez vérifier les champs obligatoires.",
+    success: "Demande envoyée ! Nous vous contactons rapidement.",
     error: `Une erreur est survenue. Appelez-nous au ${PUBLIC_PHONE.display}.`,
   },
   en: {
     title: "Service request",
     intro: "Three simple steps help us prepare the right follow-up.",
     steps: [
-      ["1. Identify the spa", "Provide the brand, model and, when accessible, the nameplate information."],
-      ["2. Describe the issue", "Include any displayed error code, symptoms and what you have already observed."],
-      ["3. Ocarina confirms", "Our team reviews the request and contacts you to confirm the next step."],
+      [
+        "1. Identify the spa",
+        "Provide the brand, model and, when accessible, the nameplate information.",
+      ],
+      [
+        "2. Describe the issue",
+        "Include any displayed error code, symptoms and what you have already observed.",
+      ],
+      [
+        "3. Ocarina confirms",
+        "Our team reviews the request and contacts you to confirm the next step.",
+      ],
     ],
-    fullName: "Full name *", phone: "Phone *", email: "Email *", city: "City *", postal: "Postal code",
-    service: "Service type *", brand: "Spa brand", model: "Model (if known)", urgency: "Urgency",
-    preferredDate: "Preferred date", description: "Describe the issue, displayed error code and what you observe",
+    fullName: "Full name *",
+    phone: "Phone *",
+    email: "Email *",
+    city: "City *",
+    postal: "Postal code",
+    service: "Service type *",
+    brand: "Spa brand",
+    model: "Model (if known)",
+    urgency: "Urgency",
+    preferredDate: "Preferred date",
+    description: "Describe the issue, displayed error code and what you observe",
     consent: "I agree to be contacted by Ocarina Spa about my request.",
-    privacy: "Privacy policy", choose: "Choose...", submit: "Send my request", submitting: "Sending...",
-    validation: "Please check the required fields.", success: "Request sent! We will contact you shortly.",
+    privacy: "Privacy policy",
+    choose: "Choose...",
+    submit: "Send my request",
+    submitting: "Sending...",
+    validation: "Please check the required fields.",
+    success: "Request sent! We will contact you shortly.",
     error: `Something went wrong. Call us at ${PUBLIC_PHONE.display}.`,
   },
   es: {
     title: "Solicitud de servicio",
     intro: "Tres pasos simples nos ayudan a preparar el seguimiento adecuado.",
     steps: [
-      ["1. Identifique el spa", "Indique la marca, el modelo y, si está accesible, la información de la placa de identificación."],
-      ["2. Describa el problema", "Incluya el código de error, los síntomas y lo que ya ha observado."],
-      ["3. Ocarina confirma", "Nuestro equipo revisa la solicitud y se comunica con usted para confirmar el siguiente paso."],
+      [
+        "1. Identifique el spa",
+        "Indique la marca, el modelo y, si está accesible, la información de la placa de identificación.",
+      ],
+      [
+        "2. Describa el problema",
+        "Incluya el código de error, los síntomas y lo que ya ha observado.",
+      ],
+      [
+        "3. Ocarina confirma",
+        "Nuestro equipo revisa la solicitud y se comunica con usted para confirmar el siguiente paso.",
+      ],
     ],
-    fullName: "Nombre completo *", phone: "Teléfono *", email: "Correo electrónico *", city: "Ciudad *", postal: "Código postal",
-    service: "Tipo de servicio *", brand: "Marca del spa", model: "Modelo (si se conoce)", urgency: "Urgencia",
-    preferredDate: "Fecha deseada", description: "Describa el problema, el código mostrado y lo que observa",
+    fullName: "Nombre completo *",
+    phone: "Teléfono *",
+    email: "Correo electrónico *",
+    city: "Ciudad *",
+    postal: "Código postal",
+    service: "Tipo de servicio *",
+    brand: "Marca del spa",
+    model: "Modelo (si se conoce)",
+    urgency: "Urgencia",
+    preferredDate: "Fecha deseada",
+    description: "Describa el problema, el código mostrado y lo que observa",
     consent: "Acepto que Ocarina Spa se comunique conmigo sobre mi solicitud.",
-    privacy: "Política de privacidad", choose: "Elegir...", submit: "Enviar mi solicitud", submitting: "Enviando...",
-    validation: "Revise los campos obligatorios.", success: "¡Solicitud enviada! Nos comunicaremos con usted pronto.",
+    privacy: "Política de privacidad",
+    choose: "Elegir...",
+    submit: "Enviar mi solicitud",
+    submitting: "Enviando...",
+    validation: "Revise los campos obligatorios.",
+    success: "¡Solicitud enviada! Nos comunicaremos con usted pronto.",
     error: `Ocurrió un error. Llámenos al ${PUBLIC_PHONE.display}.`,
   },
 } as const;
@@ -97,7 +200,11 @@ export function ServiceRequestForm({
   defaultCity = "",
   defaultService = "",
   locale = "fr",
-}: { defaultCity?: string; defaultService?: string; locale?: ServiceRequestLocale }) {
+}: {
+  defaultCity?: string;
+  defaultService?: string;
+  locale?: ServiceRequestLocale;
+}) {
   const [submitting, setSubmitting] = useState(false);
   const c = COPY[locale];
 
@@ -139,7 +246,10 @@ export function ServiceRequestForm({
   const urgencyOptions = URGENCY.map((item) => ({ value: item.value, label: item[locale] }));
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4 bg-card p-6 md:p-8 rounded-xl border border-border shadow-sm">
+    <form
+      onSubmit={onSubmit}
+      className="grid gap-4 bg-card p-6 md:p-8 rounded-xl border border-border shadow-sm"
+    >
       <div>
         <h3 className="font-display text-2xl font-bold text-foreground">{c.title}</h3>
         <p className="text-sm text-muted-foreground mt-1">{c.intro}</p>
@@ -158,7 +268,14 @@ export function ServiceRequestForm({
         <Field label={c.email} name="email" type="email" required />
         <Field label={c.city} name="city" defaultValue={defaultCity} required />
         <Field label={c.postal} name="postal_code" />
-        <Select label={c.service} name="service_type" defaultValue={defaultService} required options={serviceOptions} choose={c.choose} />
+        <Select
+          label={c.service}
+          name="service_type"
+          defaultValue={defaultService}
+          required
+          options={serviceOptions}
+          choose={c.choose}
+        />
         <Field label={c.brand} name="spa_brand" />
         <Field label={c.model} name="spa_model" />
         <Select label={c.urgency} name="urgency" options={urgencyOptions} choose={c.choose} />
@@ -175,7 +292,13 @@ export function ServiceRequestForm({
       </label>
       <label className="flex items-start gap-2 text-sm text-muted-foreground">
         <input type="checkbox" name="consent" required className="mt-1 accent-[var(--brand)]" />
-        <span>{c.consent} <a href="/confidentialite" className="text-brand underline">{c.privacy}</a>.</span>
+        <span>
+          {c.consent}{" "}
+          <a href="/confidentialite" className="text-brand underline">
+            {c.privacy}
+          </a>
+          .
+        </span>
       </label>
       <button
         type="submit"
@@ -189,7 +312,10 @@ export function ServiceRequestForm({
   );
 }
 
-function Field({ label, ...props }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+function Field({
+  label,
+  ...props
+}: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
     <label className="grid gap-1.5">
       <span className="text-sm font-medium text-foreground">{label}</span>
@@ -202,8 +328,20 @@ function Field({ label, ...props }: { label: string } & React.InputHTMLAttribute
 }
 
 function Select({
-  label, name, options, defaultValue, required, choose,
-}: { label: string; name: string; options: { value: string; label: string }[]; defaultValue?: string; required?: boolean; choose: string }) {
+  label,
+  name,
+  options,
+  defaultValue,
+  required,
+  choose,
+}: {
+  label: string;
+  name: string;
+  options: { value: string; label: string }[];
+  defaultValue?: string;
+  required?: boolean;
+  choose: string;
+}) {
   return (
     <label className="grid gap-1.5">
       <span className="text-sm font-medium text-foreground">{label}</span>
@@ -214,7 +352,11 @@ function Select({
         className="border border-input bg-background rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
       >
         <option value="">{choose}</option>
-        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
       </select>
     </label>
   );

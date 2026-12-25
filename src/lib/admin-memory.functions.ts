@@ -25,13 +25,20 @@ export type BusinessEventRow = {
 export const listBusinessEvents = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
-    z.object({ entityType: z.string().max(80).optional(), entityId: z.string().max(200).optional() }).parse(d ?? {}),
+    z
+      .object({
+        entityType: z.string().max(80).optional(),
+        entityId: z.string().max(200).optional(),
+      })
+      .parse(d ?? {}),
   )
   .handler(async ({ data, context }): Promise<BusinessEventRow[]> => {
     await assertAdmin(context);
     let query = context.supabase
       .from("business_events" as any)
-      .select("id, entity_type, entity_id, event_type, actor_type, actor_id, correlation_id, payload, created_at")
+      .select(
+        "id, entity_type, entity_id, event_type, actor_type, actor_id, correlation_id, payload, created_at",
+      )
       .order("created_at", { ascending: false })
       .limit(250);
     if (data.entityType) query = query.eq("entity_type", data.entityType);
@@ -62,7 +69,6 @@ export type OperationalMemorySearchResult = {
   tasks: AutomationMemoryRow[];
   events: BusinessEventRow[];
 };
-
 
 type ServiceRequestMemoryRow = {
   id: string;
@@ -118,9 +124,7 @@ function searchable(value: unknown) {
  */
 export const searchOperationalMemory = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) =>
-    z.object({ q: z.string().trim().min(2).max(120) }).parse(d),
-  )
+  .inputValidator((d: unknown) => z.object({ q: z.string().trim().min(2).max(120) }).parse(d))
   .handler(async ({ data, context }): Promise<OperationalMemorySearchResult> => {
     await assertAdmin(context);
     const q = data.q.toLocaleLowerCase("fr-CA");
@@ -129,27 +133,37 @@ export const searchOperationalMemory = createServerFn({ method: "GET" })
     const [invoiceRes, requestRes, diagnosticRes, taskRes, eventRes] = await Promise.all([
       supabaseAdmin
         .from("stripe_invoices" as any)
-        .select("id, stripe_invoice_id, invoice_number, customer_name, customer_email, customer_phone, description, amount_cents, currency, status, payment_method, paid_at, created_at")
+        .select(
+          "id, stripe_invoice_id, invoice_number, customer_name, customer_email, customer_phone, description, amount_cents, currency, status, payment_method, paid_at, created_at",
+        )
         .order("created_at", { ascending: false })
         .limit(500),
       supabaseAdmin
         .from("service_requests" as any)
-        .select("id, created_at, full_name, phone, email, city, service_type, spa_brand, spa_model, problem_description, urgency, status")
+        .select(
+          "id, created_at, full_name, phone, email, city, service_type, spa_brand, spa_model, problem_description, urgency, status",
+        )
         .order("created_at", { ascending: false })
         .limit(500),
       supabaseAdmin
         .from("diagnostic_leads" as any)
-        .select("id, created_at, full_name, phone, email, city, brand, model, error_code, problem_description, ai_diagnostic, ai_urgency, status")
+        .select(
+          "id, created_at, full_name, phone, email, city, brand, model, error_code, problem_description, ai_diagnostic, ai_urgency, status",
+        )
         .order("created_at", { ascending: false })
         .limit(500),
       supabaseAdmin
         .from("automation_tasks" as any)
-        .select("id, task_type, status, instruction, input, output, error_message, created_at, completed_at")
+        .select(
+          "id, task_type, status, instruction, input, output, error_message, created_at, completed_at",
+        )
         .order("created_at", { ascending: false })
         .limit(500),
       supabaseAdmin
         .from("business_events" as any)
-        .select("id, entity_type, entity_id, event_type, actor_type, actor_id, correlation_id, payload, created_at")
+        .select(
+          "id, entity_type, entity_id, event_type, actor_type, actor_id, correlation_id, payload, created_at",
+        )
         .order("created_at", { ascending: false })
         .limit(1000),
     ]);
@@ -158,7 +172,9 @@ export const searchOperationalMemory = createServerFn({ method: "GET" })
       if (result.error) throw new Error(result.error.message);
     }
 
-    const invoices = ((invoiceRes.data ?? []) as unknown as OperationalMemorySearchResult["invoices"])
+    const invoices = (
+      (invoiceRes.data ?? []) as unknown as OperationalMemorySearchResult["invoices"]
+    )
       .filter((row) => searchable(row).includes(q))
       .slice(0, 50);
     const requests = ((requestRes.data ?? []) as unknown as ServiceRequestMemoryRow[])

@@ -78,7 +78,9 @@ function PayerFacturePage() {
 
   useEffect(() => {
     trackInvoicePageView();
-    interacCfgFn().then(setInteracCfg).catch(() => setInteracCfg(null));
+    interacCfgFn()
+      .then(setInteracCfg)
+      .catch(() => setInteracCfg(null));
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -123,8 +125,7 @@ function PayerFacturePage() {
     }
   }
 
-  const showMethodChoice =
-    result?.found === true && result.payable && !method && !interacConfirmed;
+  const showMethodChoice = result?.found === true && result.payable && !method && !interacConfirmed;
   const showCardBox = result?.found === true && method === "card";
   const showInteracBox = result?.found === true && method === "interac" && !interacConfirmed;
 
@@ -210,13 +211,7 @@ function PayerFacturePage() {
                     </>
                   )}
                 </Button>
-                <Button
-                  asChild
-                  type="button"
-                  variant="outline"
-                  size="lg"
-                  className="sm:w-auto"
-                >
+                <Button asChild type="button" variant="outline" size="lg" className="sm:w-auto">
                   <a href={`tel:${SITE.phoneTel}`} onClick={trackPhoneCall}>
                     <Phone className="w-4 h-4" /> Appeler Ocarina Spa
                   </a>
@@ -249,9 +244,7 @@ function PayerFacturePage() {
               <div className="mt-6 rounded-lg border border-border bg-surface p-5">
                 <div className="flex items-start justify-between gap-4 flex-wrap">
                   <div>
-                    <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                      Facture
-                    </p>
+                    <p className="text-xs uppercase tracking-wide text-muted-foreground">Facture</p>
                     <p className="font-display text-xl font-bold">{result.invoiceNumber}</p>
                     {result.customerName && (
                       <p className="text-sm text-muted-foreground mt-1">{result.customerName}</p>
@@ -283,9 +276,7 @@ function PayerFacturePage() {
                       <CheckCircle2 className="w-5 h-5 mt-0.5 shrink-0" />
                       <div className="flex-1">
                         <p className="font-semibold">Facture payée. Merci !</p>
-                        <p className="mt-1">
-                          Aidez-nous en donnant votre avis sur le service.
-                        </p>
+                        <p className="mt-1">Aidez-nous en donnant votre avis sur le service.</p>
                         <Link
                           to="/paiement-confirme"
                           search={{ t: result.experienceToken ?? undefined }}
@@ -346,7 +337,8 @@ function PayerFacturePage() {
                       <p className="font-semibold">Paiement par carte (Stripe)</p>
                     </div>
                     <p className="text-sm text-muted-foreground mb-4">
-                      Le paiement intégré n'est pas encore configuré sur cet environnement. La page Stripe sécurisée reste disponible.
+                      Le paiement intégré n'est pas encore configuré sur cet environnement. La page
+                      Stripe sécurisée reste disponible.
                     </p>
                     <div className="flex gap-2 flex-wrap">
                       <Button asChild size="lg">
@@ -381,9 +373,8 @@ function PayerFacturePage() {
                       <div>
                         <p className="font-semibold">Merci !</p>
                         <p className="text-sm mt-1">
-                          Envoyez maintenant votre virement Interac. Nous confirmerons
-                          manuellement dès réception, puis votre facture passera au statut
-                          «&nbsp;payée&nbsp;».
+                          Envoyez maintenant votre virement Interac. Nous confirmerons manuellement
+                          dès réception, puis votre facture passera au statut «&nbsp;payée&nbsp;».
                         </p>
                         <p className="text-xs text-muted-foreground mt-2">
                           Besoin d'aide ? Appelez le{" "}
@@ -472,7 +463,12 @@ function InteracPanel({
           </p>
           <dl className="grid gap-3 sm:grid-cols-2 text-sm">
             <InteracField label="Destinataire" value={cfg!.recipientName} />
-            <InteracField label="Courriel Interac" value={cfg!.recipientEmail!} copyable onCopy={copy} />
+            <InteracField
+              label="Courriel Interac"
+              value={cfg!.recipientEmail!}
+              copyable
+              onCopy={copy}
+            />
             <InteracField label="Montant exact" value={amount} copyable onCopy={copy} highlight />
             <InteracField
               label="Message à inscrire"

@@ -29,7 +29,8 @@ function senderAddress() {
 }
 
 function mailbox(value: string) {
-  if (value.includes(String.fromCharCode(13)) || value.includes(String.fromCharCode(10))) throw new Error("invalid mail header");
+  if (value.includes(String.fromCharCode(13)) || value.includes(String.fromCharCode(10)))
+    throw new Error("invalid mail header");
   const angle = value.match(/<([^<>]+)>/);
   const address = (angle?.[1] ?? value).trim();
   if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(address)) throw new Error("invalid mailbox");
@@ -37,7 +38,8 @@ function mailbox(value: string) {
 }
 
 function header(value: string) {
-  if (value.includes(String.fromCharCode(13)) || value.includes(String.fromCharCode(10))) throw new Error("invalid mail header");
+  if (value.includes(String.fromCharCode(13)) || value.includes(String.fromCharCode(10)))
+    throw new Error("invalid mail header");
   return value;
 }
 
@@ -111,7 +113,12 @@ function upgradeTls(socket: net.Socket, host: string) {
 }
 
 function base64Lines(value: string) {
-  return Buffer.from(value, "utf8").toString("base64").match(/.{1,76}/g)?.join("\r\n") ?? "";
+  return (
+    Buffer.from(value, "utf8")
+      .toString("base64")
+      .match(/.{1,76}/g)
+      ?.join("\r\n") ?? ""
+  );
 }
 
 function mime(message: TransactionalEmail) {
@@ -151,7 +158,9 @@ async function sendWithSmtp(message: TransactionalEmail): Promise<boolean> {
   if (!isSmtpConfigured() || !port) return false;
 
   const implicitTls = env("SMTP_SECURE").toLowerCase() === "true" || port === 465;
-  let socket: SmtpSocket = implicitTls ? await connectTls(host, port) : await connectPlain(host, port);
+  let socket: SmtpSocket = implicitTls
+    ? await connectTls(host, port)
+    : await connectPlain(host, port);
   try {
     const banner = await readResponse(socket);
     if (banner.code !== 220) throw new Error(`smtp banner failed [${banner.code}]`);
@@ -160,13 +169,15 @@ async function sendWithSmtp(message: TransactionalEmail): Promise<boolean> {
     let hello = await command(socket, `EHLO ${clientName}`, 250);
 
     if (!implicitTls) {
-      if (!hello.lines.some((line) => /STARTTLS/i.test(line))) throw new Error("smtp server does not offer STARTTLS");
+      if (!hello.lines.some((line) => /STARTTLS/i.test(line)))
+        throw new Error("smtp server does not offer STARTTLS");
       await command(socket, "STARTTLS", 220);
       socket = await upgradeTls(socket as net.Socket, host);
       hello = await command(socket, `EHLO ${clientName}`, 250);
     }
 
-    if (!hello.lines.some((line) => /AUTH(?:=|\s)/i.test(line))) throw new Error("smtp server does not advertise AUTH");
+    if (!hello.lines.some((line) => /AUTH(?:=|\s)/i.test(line)))
+      throw new Error("smtp server does not advertise AUTH");
     await command(socket, "AUTH LOGIN", 334);
     await command(socket, Buffer.from(user, "utf8").toString("base64"), 334);
     await command(socket, Buffer.from(password, "utf8").toString("base64"), 235);
@@ -199,7 +210,10 @@ export async function enqueueTransactionalEmail(message: TransactionalEmail) {
   try {
     return await sendWithSmtp(message);
   } catch (error) {
-    console.error("[email] smtp send failed", error instanceof Error ? error.message : String(error));
+    console.error(
+      "[email] smtp send failed",
+      error instanceof Error ? error.message : String(error),
+    );
     return false;
   }
 }

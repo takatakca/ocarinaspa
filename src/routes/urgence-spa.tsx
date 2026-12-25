@@ -45,12 +45,34 @@ export const Route = createFileRoute("/urgence-spa")({
 
 const FEATURES = [
   { icon: Clock, title: "Déplacement rapide", desc: "Priorité aux pannes critiques l'hiver." },
-  { icon: Snowflake, title: "Service hiver Québec", desc: "Spécialistes du froid québécois et du redémarrage hivernal." },
-  { icon: Siren, title: "Gel de plomberie", desc: "Sauvetage de pompe, jets, plomberie PVC gelée." },
-  { icon: Truck, title: "Pièces à bord", desc: "Sondes, relais, chauffe-eau et joints les plus courants." },
+  {
+    icon: Snowflake,
+    title: "Service hiver Québec",
+    desc: "Spécialistes du froid québécois et du redémarrage hivernal.",
+  },
+  {
+    icon: Siren,
+    title: "Gel de plomberie",
+    desc: "Sauvetage de pompe, jets, plomberie PVC gelée.",
+  },
+  {
+    icon: Truck,
+    title: "Pièces à bord",
+    desc: "Sondes, relais, chauffe-eau et joints les plus courants.",
+  },
 ];
 
-const ZONES = ["Laval", "Montréal", "Rive-Nord", "Terrebonne", "Blainville", "Mascouche", "Longueuil", "Trois-Rivières", "Saint-Jérôme"];
+const ZONES = [
+  "Laval",
+  "Montréal",
+  "Rive-Nord",
+  "Terrebonne",
+  "Blainville",
+  "Mascouche",
+  "Longueuil",
+  "Trois-Rivières",
+  "Saint-Jérôme",
+];
 
 function UrgencePage() {
   return (

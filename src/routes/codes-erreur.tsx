@@ -61,9 +61,9 @@ function CodesErreurPage() {
             Codes d'erreur de spa — significations et solutions
           </h1>
           <p className="mt-5 text-lg text-muted-foreground">
-            La plupart des spas (Jacuzzi, Hydropool, Arctic, Sundance, Beachcomber, Maax,
-            Bullfrog…) utilisent des systèmes Balboa ou Gecko qui affichent les mêmes codes
-            d'erreur. Voici les plus fréquents au Québec et ce qu'il faut faire.
+            La plupart des spas (Jacuzzi, Hydropool, Arctic, Sundance, Beachcomber, Maax, Bullfrog…)
+            utilisent des systèmes Balboa ou Gecko qui affichent les mêmes codes d'erreur. Voici les
+            plus fréquents au Québec et ce qu'il faut faire.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a
@@ -96,9 +96,7 @@ function CodesErreurPage() {
                   <span className="font-display text-xl font-bold text-brand">{c.code}</span>
                 </div>
                 <div className="flex-1">
-                  <h2 className="font-display text-xl font-semibold text-foreground">
-                    {c.title}
-                  </h2>
+                  <h2 className="font-display text-xl font-semibold text-foreground">{c.title}</h2>
                   <p className="mt-2 text-muted-foreground">{c.meaning}</p>
                   <p className="mt-3 text-sm font-medium text-foreground">Causes fréquentes :</p>
                   <ul className="mt-1 list-disc list-inside text-sm text-muted-foreground">
@@ -121,7 +119,8 @@ function CodesErreurPage() {
             Votre code n'est pas dans la liste ?
           </h3>
           <p className="mt-2 text-muted-foreground">
-            Appelez-nous ou utilisez notre pré-diagnostic en ligne pour mieux orienter le suivi avant l’intervention.
+            Appelez-nous ou utilisez notre pré-diagnostic en ligne pour mieux orienter le suivi
+            avant l’intervention.
           </p>
           <div className="mt-4 flex flex-wrap justify-center gap-3">
             <a

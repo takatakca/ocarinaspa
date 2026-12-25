@@ -13,19 +13,27 @@ export function getStripe(): Stripe {
   return _stripe;
 }
 
-
 let _accountCheck: { expected: string; actual: string; checkedAt: number } | null = null;
 
 /** Guard Stripe writes against accidentally pointing production at the wrong account. */
-export async function assertStripeAccountMatches(options: { requireConfiguredInLive?: boolean } = {}) {
+export async function assertStripeAccountMatches(
+  options: { requireConfiguredInLive?: boolean } = {},
+) {
   const stripe = getStripe();
   const expected = (process.env.STRIPE_ACCOUNT_ID ?? "").trim();
   const live = (process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_live_");
   if (live && options.requireConfiguredInLive !== false && !expected) {
-    throw new Error("STRIPE_ACCOUNT_ID doit être configuré avant toute écriture Stripe en production.");
+    throw new Error(
+      "STRIPE_ACCOUNT_ID doit être configuré avant toute écriture Stripe en production.",
+    );
   }
-  if (_accountCheck && Date.now() - _accountCheck.checkedAt < 5 * 60 * 1000 && _accountCheck.expected === expected) {
-    if (expected && _accountCheck.actual !== expected) throw new Error("Compte Stripe production non vérifié.");
+  if (
+    _accountCheck &&
+    Date.now() - _accountCheck.checkedAt < 5 * 60 * 1000 &&
+    _accountCheck.expected === expected
+  ) {
+    if (expected && _accountCheck.actual !== expected)
+      throw new Error("Compte Stripe production non vérifié.");
     return _accountCheck.actual;
   }
   const account = await (stripe.accounts.retrieve as unknown as () => Promise<{ id: string }>)();
@@ -39,16 +47,35 @@ export async function assertStripeAccountMatches(options: { requireConfiguredInL
 
 export function stripeModesMatch() {
   const secret = process.env.STRIPE_SECRET_KEY ?? "";
-  const publishable = process.env.STRIPE_PUBLISHABLE_KEY || process.env.VITE_STRIPE_PUBLISHABLE_KEY || "";
+  const publishable =
+    process.env.STRIPE_PUBLISHABLE_KEY || process.env.VITE_STRIPE_PUBLISHABLE_KEY || "";
   if (!secret || !publishable) return false;
-  return (secret.startsWith("sk_live_") && publishable.startsWith("pk_live_")) ||
-    (secret.startsWith("sk_test_") && publishable.startsWith("pk_test_"));
+  return (
+    (secret.startsWith("sk_live_") && publishable.startsWith("pk_live_")) ||
+    (secret.startsWith("sk_test_") && publishable.startsWith("pk_test_"))
+  );
 }
 
-export type TaxRateCheck = { ok: boolean; active: boolean; livemode: boolean; percentageOk: boolean; found: boolean };
+export type TaxRateCheck = {
+  ok: boolean;
+  active: boolean;
+  livemode: boolean;
+  percentageOk: boolean;
+  found: boolean;
+};
 
-async function checkTaxRate(id: string, expectedPercentage: number, requireLive: boolean): Promise<TaxRateCheck> {
-  const empty: TaxRateCheck = { ok: false, active: false, livemode: false, percentageOk: false, found: false };
+async function checkTaxRate(
+  id: string,
+  expectedPercentage: number,
+  requireLive: boolean,
+): Promise<TaxRateCheck> {
+  const empty: TaxRateCheck = {
+    ok: false,
+    active: false,
+    livemode: false,
+    percentageOk: false,
+    found: false,
+  };
   if (!id || !id.startsWith("txr_")) return empty;
   try {
     const rate = await getStripe().taxRates.retrieve(id);
@@ -83,7 +110,9 @@ export async function assertTaxRatesUsable() {
   const live = (process.env.STRIPE_SECRET_KEY ?? "").startsWith("sk_live_");
   const result = await verifyStripeTaxRates(live);
   if (!result.ok) {
-    throw new Error("Taxes non vérifiées auprès de Stripe (TPS 5 % / TVQ 9,975 %, actives et en mode production). Création de facture taxable bloquée.");
+    throw new Error(
+      "Taxes non vérifiées auprès de Stripe (TPS 5 % / TVQ 9,975 %, actives et en mode production). Création de facture taxable bloquée.",
+    );
   }
   return result;
 }

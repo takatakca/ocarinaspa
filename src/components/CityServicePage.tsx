@@ -1,9 +1,22 @@
 import { Link, notFound } from "@tanstack/react-router";
 import { Layout } from "@/components/Layout";
 import { ServiceRequestForm } from "@/components/ServiceRequestForm";
-import { findMunicipalityBySlug, findServiceBySlug, isSeoIndexedServicePage, SERVICE_TYPES, type ServiceSlug } from "@/data/quebecMunicipalities";
+import {
+  findMunicipalityBySlug,
+  findServiceBySlug,
+  isSeoIndexedServicePage,
+  SERVICE_TYPES,
+  type ServiceSlug,
+} from "@/data/quebecMunicipalities";
 import { Phone, CheckCircle2, MapPin } from "lucide-react";
-import { SITE, serviceSchema, faqSchema, localBusinessSchema, breadcrumbSchema, altLinks } from "@/lib/seo";
+import {
+  SITE,
+  serviceSchema,
+  faqSchema,
+  localBusinessSchema,
+  breadcrumbSchema,
+  altLinks,
+} from "@/lib/seo";
 import { trackPhoneCall, trackQuickSubmission } from "@/lib/gtag";
 
 const FR_EN_MAP: Record<string, string> = {
@@ -18,12 +31,20 @@ export interface CityServicePageProps {
   villeSlug: string;
 }
 
-const COPY: Record<string, {
-  intro: (svc: string, city: string, region: string) => string;
-  benefits: (city: string) => string[];
-  why: (city: string) => string;
-  faq: (svc: string, verb: string, city: string, region: string) => Array<{ q: string; a: string }>;
-}> = {
+const COPY: Record<
+  string,
+  {
+    intro: (svc: string, city: string, region: string) => string;
+    benefits: (city: string) => string[];
+    why: (city: string) => string;
+    faq: (
+      svc: string,
+      verb: string,
+      city: string,
+      region: string,
+    ) => Array<{ q: string; a: string }>;
+  }
+> = {
   spa: {
     intro: (svc, city, region) =>
       `Service de ${svc.toLowerCase()} à domicile à ${city} et dans la région ${region}. Intervention professionnelle selon la marque, le modèle, l'installation et les composantes du spa.`,
@@ -37,9 +58,18 @@ const COPY: Record<string, {
     ],
     why: (city) => `Pourquoi choisir Ocarina Spa à ${city} ?`,
     faq: (svc, verb, city, region) => [
-      { q: `Offrez-vous le service de ${verb.toLowerCase()} de spa à ${city} ?`, a: `Oui, nous nous déplaçons à ${city} et dans toute la région ${region} pour le service de ${svc.toLowerCase()}.` },
-      { q: `Combien coûte ${svc.toLowerCase()} à ${city} ?`, a: `Le prix dépend du modèle et du travail requis. Appelez-nous au ${SITE.phone} pour une soumission rapide et sans engagement.` },
-      { q: `Quelles marques de spas réparez-vous ?`, a: `Nous travaillons sur plusieurs grandes marques présentes au Québec; la compatibilité est confirmée selon le modèle et les composantes.` },
+      {
+        q: `Offrez-vous le service de ${verb.toLowerCase()} de spa à ${city} ?`,
+        a: `Oui, nous nous déplaçons à ${city} et dans toute la région ${region} pour le service de ${svc.toLowerCase()}.`,
+      },
+      {
+        q: `Combien coûte ${svc.toLowerCase()} à ${city} ?`,
+        a: `Le prix dépend du modèle et du travail requis. Appelez-nous au ${SITE.phone} pour une soumission rapide et sans engagement.`,
+      },
+      {
+        q: `Quelles marques de spas réparez-vous ?`,
+        a: `Nous travaillons sur plusieurs grandes marques présentes au Québec; la compatibilité est confirmée selon le modèle et les composantes.`,
+      },
     ],
   },
   "spa-en": {
@@ -55,9 +85,18 @@ const COPY: Record<string, {
     ],
     why: (city) => `Why choose Ocarina Spa in ${city}?`,
     faq: (svc, _verb, city) => [
-      { q: `Do you offer ${svc.toLowerCase()} in ${city}?`, a: `Yes, we serve ${city} and the surrounding area for ${svc.toLowerCase()}.` },
-      { q: `How much does ${svc.toLowerCase()} cost in ${city}?`, a: `Price depends on the model and work needed. Call ${SITE.phone} for a free quote.` },
-      { q: `Which hot tub brands do you service?`, a: `We service several major hot tub brands found in Quebec and confirm compatibility by model and components.` },
+      {
+        q: `Do you offer ${svc.toLowerCase()} in ${city}?`,
+        a: `Yes, we serve ${city} and the surrounding area for ${svc.toLowerCase()}.`,
+      },
+      {
+        q: `How much does ${svc.toLowerCase()} cost in ${city}?`,
+        a: `Price depends on the model and work needed. Call ${SITE.phone} for a free quote.`,
+      },
+      {
+        q: `Which hot tub brands do you service?`,
+        a: `We service several major hot tub brands found in Quebec and confirm compatibility by model and components.`,
+      },
     ],
   },
   piscine: {
@@ -73,9 +112,18 @@ const COPY: Record<string, {
     ],
     why: (city) => `Pourquoi choisir Ocarina pour votre piscine à ${city} ?`,
     faq: (svc, verb, city, region) => [
-      { q: `Offrez-vous le service de ${verb.toLowerCase()} de piscine à ${city} ?`, a: `Oui, nous offrons le service de ${svc.toLowerCase()} à ${city} et toute la région ${region}.` },
-      { q: `Quel est le prix pour ${svc.toLowerCase()} à ${city} ?`, a: `Appelez-nous au ${SITE.phone} pour une soumission rapide et sans engagement.` },
-      { q: `Travaillez-vous sur tous les types de piscines ?`, a: `Nous intervenons sur les principales configurations de piscines creusées, semi-creusées et hors-terre; la compatibilité des équipements est confirmée avant le service.` },
+      {
+        q: `Offrez-vous le service de ${verb.toLowerCase()} de piscine à ${city} ?`,
+        a: `Oui, nous offrons le service de ${svc.toLowerCase()} à ${city} et toute la région ${region}.`,
+      },
+      {
+        q: `Quel est le prix pour ${svc.toLowerCase()} à ${city} ?`,
+        a: `Appelez-nous au ${SITE.phone} pour une soumission rapide et sans engagement.`,
+      },
+      {
+        q: `Travaillez-vous sur tous les types de piscines ?`,
+        a: `Nous intervenons sur les principales configurations de piscines creusées, semi-creusées et hors-terre; la compatibilité des équipements est confirmée avant le service.`,
+      },
     ],
   },
 };
@@ -100,9 +148,13 @@ export function CityServicePage({ serviceSlug, villeSlug }: CityServicePageProps
       <section className="bg-surface py-14">
         <div className="container mx-auto px-4">
           <nav className="text-xs text-muted-foreground flex items-center gap-2">
-            <Link to="/" className="hover:text-brand">{isEn ? "Home" : "Accueil"}</Link>
+            <Link to="/" className="hover:text-brand">
+              {isEn ? "Home" : "Accueil"}
+            </Link>
             <span>/</span>
-            <Link to="/villes" className="hover:text-brand">{isEn ? "Cities" : "Villes"}</Link>
+            <Link to="/villes" className="hover:text-brand">
+              {isEn ? "Cities" : "Villes"}
+            </Link>
             <span>/</span>
             <span>{muni.name}</span>
           </nav>
@@ -210,21 +262,36 @@ export const cityServiceHead = (serviceSlug: ServiceSlug, villeSlug: string) => 
     lang: isEn ? "en-CA" : "fr-CA",
   });
   // Fix EN-self case: when current page is EN, primary canonical is itself, FR is the counterpart
-  const linksFinal = isEn && counterpart
-    ? [
-        { rel: "canonical", href: url },
-        { rel: "alternate", hreflang: "en-CA", href: url },
-        { rel: "alternate", hreflang: "fr-CA", href: `${SITE.domain}/${counterpart}/${muni.slug}` },
-        { rel: "alternate", hreflang: "x-default", href: `${SITE.domain}/${counterpart}/${muni.slug}` },
-      ]
-    : links;
+  const linksFinal =
+    isEn && counterpart
+      ? [
+          { rel: "canonical", href: url },
+          { rel: "alternate", hreflang: "en-CA", href: url },
+          {
+            rel: "alternate",
+            hreflang: "fr-CA",
+            href: `${SITE.domain}/${counterpart}/${muni.slug}`,
+          },
+          {
+            rel: "alternate",
+            hreflang: "x-default",
+            href: `${SITE.domain}/${counterpart}/${muni.slug}`,
+          },
+        ]
+      : links;
   const faqs = isEn
     ? [
-        { q: `Do you offer ${service.label.toLowerCase()} in ${muni.name}?`, a: `Yes, we serve ${muni.name} and the surrounding area.` },
+        {
+          q: `Do you offer ${service.label.toLowerCase()} in ${muni.name}?`,
+          a: `Yes, we serve ${muni.name} and the surrounding area.`,
+        },
         { q: `How much does it cost?`, a: `Call ${SITE.phone} for a free quote.` },
       ]
     : [
-        { q: `Offrez-vous le service de ${service.verb.toLowerCase()} à ${muni.name} ?`, a: `Oui, nous offrons ce service à ${muni.name} et toute la région ${region}.` },
+        {
+          q: `Offrez-vous le service de ${service.verb.toLowerCase()} à ${muni.name} ?`,
+          a: `Oui, nous offrons ce service à ${muni.name} et toute la région ${region}.`,
+        },
         { q: `Quel est le prix ?`, a: `Appelez le ${SITE.phone} pour une soumission gratuite.` },
       ];
   const indexable = isSeoIndexedServicePage(service.slug, muni.slug);
@@ -241,13 +308,24 @@ export const cityServiceHead = (serviceSlug: ServiceSlug, villeSlug: string) => 
     ],
     links: linksFinal,
     scripts: [
-      { type: "application/ld+json", children: JSON.stringify(localBusinessSchema({ areaName: muni.name })) },
-      { type: "application/ld+json", children: JSON.stringify(serviceSchema(service.label, muni.name)) },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(localBusinessSchema({ areaName: muni.name })),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(serviceSchema(service.label, muni.name)),
+      },
       { type: "application/ld+json", children: JSON.stringify(faqSchema(faqs)) },
-      { type: "application/ld+json", children: JSON.stringify(breadcrumbSchema([
-        { name: isEn ? "Home" : "Accueil", url: SITE.domain + "/" },
-        { name: muni.name, url },
-      ])) },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(
+          breadcrumbSchema([
+            { name: isEn ? "Home" : "Accueil", url: SITE.domain + "/" },
+            { name: muni.name, url },
+          ]),
+        ),
+      },
     ],
   };
 };

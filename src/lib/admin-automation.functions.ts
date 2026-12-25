@@ -72,7 +72,9 @@ export const draftInvoiceAutomation = createServerFn({ method: "POST" })
         instruction,
         input: { ...parsed, missingFields },
       } as any)
-      .select("id, task_type, status, instruction, input, output, error_message, created_at, approved_at, completed_at")
+      .select(
+        "id, task_type, status, instruction, input, output, error_message, created_at, approved_at, completed_at",
+      )
       .single();
     if (error) throw new Error(error.message);
 
@@ -94,7 +96,9 @@ export const listAutomationTasks = createServerFn({ method: "GET" })
     await assertAdmin(context);
     const { data, error } = await context.supabase
       .from("automation_tasks" as any)
-      .select("id, task_type, status, instruction, input, output, error_message, created_at, approved_at, completed_at")
+      .select(
+        "id, task_type, status, instruction, input, output, error_message, created_at, approved_at, completed_at",
+      )
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) throw new Error(error.message);
@@ -113,13 +117,19 @@ export const approveInvoiceAutomation = createServerFn({ method: "POST" })
       .eq("id", data.taskId)
       .maybeSingle();
     if (error || !task) throw new Error("Tâche introuvable.");
-    if ((task as any).status === "completed") return { ok: true as const, output: (task as any).output };
+    if ((task as any).status === "completed")
+      return { ok: true as const, output: (task as any).output };
     if ((task as any).status !== "awaiting_approval") {
       throw new Error("Cette tâche n'est pas prête à être approuvée.");
     }
 
     const draft = InvoiceDraft.parse((task as any).input);
-    if (!draft.customerName || !draft.customerEmail || !draft.description || draft.amountBeforeTax == null) {
+    if (
+      !draft.customerName ||
+      !draft.customerEmail ||
+      !draft.description ||
+      draft.amountBeforeTax == null
+    ) {
       throw new Error("Le brouillon contient encore des champs obligatoires manquants.");
     }
 
@@ -187,7 +197,11 @@ export const approveInvoiceAutomation = createServerFn({ method: "POST" })
       const message = err instanceof Error ? err.message : String(err);
       await supabaseAdmin
         .from("automation_tasks" as any)
-        .update({ status: "failed", error_message: message.slice(0, 2000), completed_at: new Date().toISOString() })
+        .update({
+          status: "failed",
+          error_message: message.slice(0, 2000),
+          completed_at: new Date().toISOString(),
+        })
         .eq("id", data.taskId);
       throw err;
     }
@@ -200,7 +214,11 @@ export const rejectAutomationTask = createServerFn({ method: "POST" })
     await assertAdmin(context);
     const { error } = await context.supabase
       .from("automation_tasks" as any)
-      .update({ status: "rejected", approved_by: context.userId, approved_at: new Date().toISOString() })
+      .update({
+        status: "rejected",
+        approved_by: context.userId,
+        approved_at: new Date().toISOString(),
+      })
       .eq("id", data.taskId)
       .in("status", ["awaiting_approval", "needs_input"]);
     if (error) throw new Error(error.message);
