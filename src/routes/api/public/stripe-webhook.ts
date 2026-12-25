@@ -25,12 +25,14 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
         const objectId = (event.data.object as any)?.id ?? null;
 
         // Claim this event ID exactly once. Stripe may retry the same event.
-        const { error: claimErr } = await supabaseAdmin.from("stripe_webhook_events" as any).insert({
-          event_id: event.id,
-          event_type: event.type,
-          stripe_object_id: objectId,
-          status: "processing",
-        } as any);
+        const { error: claimErr } = await supabaseAdmin
+          .from("stripe_webhook_events" as any)
+          .insert({
+            event_id: event.id,
+            event_type: event.type,
+            stripe_object_id: objectId,
+            status: "processing",
+          } as any);
         if (claimErr) {
           if (/duplicate|unique/i.test(claimErr.message)) {
             const { data: existing, error: existingErr } = await supabaseAdmin
@@ -39,7 +41,8 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
               .eq("event_id", event.id)
               .maybeSingle();
             if (existingErr) return new Response("Ledger error", { status: 500 });
-            if ((existing as any)?.status === "processed") return new Response("ok", { status: 200 });
+            if ((existing as any)?.status === "processed")
+              return new Response("ok", { status: 200 });
             const processingSince = Date.parse((existing as any)?.received_at ?? "");
             const staleProcessing =
               (existing as any)?.status === "processing" &&
@@ -75,21 +78,28 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
           if (event.type === "charge.refunded") {
             const charge = event.data.object as import("stripe").Stripe.Charge;
             const currentCharge = await stripe.charges.retrieve(charge.id);
-            let invoiceId = typeof (currentCharge as any).invoice === "string" ? (currentCharge as any).invoice : null;
+            let invoiceId =
+              typeof (currentCharge as any).invoice === "string"
+                ? (currentCharge as any).invoice
+                : null;
 
             // Newer Stripe invoice/payment APIs can associate the invoice through InvoicePayment
             // instead of exposing invoice directly on Charge. Use that mapping when available.
             if (!invoiceId && currentCharge.payment_intent) {
-              const paymentIntentId = typeof currentCharge.payment_intent === "string"
-                ? currentCharge.payment_intent
-                : currentCharge.payment_intent.id;
+              const paymentIntentId =
+                typeof currentCharge.payment_intent === "string"
+                  ? currentCharge.payment_intent
+                  : currentCharge.payment_intent.id;
               try {
                 const payments = await (stripe as any).invoicePayments.list({
                   payment: { type: "payment_intent", payment_intent: paymentIntentId },
                   limit: 10,
                 });
                 const matched = payments?.data?.find((p: any) => p?.invoice);
-                invoiceId = typeof matched?.invoice === "string" ? matched.invoice : matched?.invoice?.id ?? null;
+                invoiceId =
+                  typeof matched?.invoice === "string"
+                    ? matched.invoice
+                    : (matched?.invoice?.id ?? null);
               } catch (mappingErr) {
                 console.warn("[stripe-webhook] refund invoice mapping unavailable", mappingErr);
               }
@@ -119,13 +129,20 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
               } else if (refundedCents > 0) {
                 // Partial refunds need a human decision about the reward amount. Keep the
                 // financial action explicit instead of guessing a business policy.
-                await supabaseAdmin.from("automation_tasks" as any).upsert({
-                  task_type: "refund_credit_review",
-                  idempotency_key: `refund-credit-review:${invoiceId}:${currentCharge.id}:${refundedCents}`,
-                  status: "needs_input",
-                  instruction: "Réviser le crédit magasin après remboursement partiel Stripe.",
-                  input: { stripeInvoiceId: invoiceId, chargeId: currentCharge.id, refundedCents },
-                } as any, { onConflict: "idempotency_key", ignoreDuplicates: true });
+                await supabaseAdmin.from("automation_tasks" as any).upsert(
+                  {
+                    task_type: "refund_credit_review",
+                    idempotency_key: `refund-credit-review:${invoiceId}:${currentCharge.id}:${refundedCents}`,
+                    status: "needs_input",
+                    instruction: "Réviser le crédit magasin après remboursement partiel Stripe.",
+                    input: {
+                      stripeInvoiceId: invoiceId,
+                      chargeId: currentCharge.id,
+                      refundedCents,
+                    },
+                  } as any,
+                  { onConflict: "idempotency_key", ignoreDuplicates: true },
+                );
               }
 
               const { appendBusinessEvent } = await import("@/lib/business-events.server");
@@ -157,13 +174,17 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
             // Always retrieve the current canonical invoice. Webhook delivery order is not guaranteed.
             const invoice = await stripe.invoices.retrieve(objectId, { expand: ["customer"] });
             const customer =
-              typeof invoice.customer === "object" && invoice.customer && !("deleted" in invoice.customer)
+              typeof invoice.customer === "object" &&
+              invoice.customer &&
+              !("deleted" in invoice.customer)
                 ? (invoice.customer as import("stripe").Stripe.Customer)
                 : null;
 
             const { data: local } = await supabaseAdmin
               .from("stripe_invoices")
-              .select("payment_method, customer_name, customer_email, customer_phone, interac_received_at")
+              .select(
+                "payment_method, customer_name, customer_email, customer_phone, interac_received_at",
+              )
               .eq("stripe_invoice_id", invoice.id)
               .maybeSingle();
 
@@ -175,12 +196,12 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
               ? interacWasActuallyReceived
                 ? "interac"
                 : "stripe"
-              : existingMethod ?? null;
+              : (existingMethod ?? null);
 
             const row = {
               stripe_invoice_id: invoice.id,
               stripe_customer_id:
-                typeof invoice.customer === "string" ? invoice.customer : customer?.id ?? null,
+                typeof invoice.customer === "string" ? invoice.customer : (customer?.id ?? null),
               invoice_number: invoice.number ?? null,
               // Preserve known local profile fields if Stripe doesn't include them in this event/object.
               customer_name: customer?.name ?? (local as any)?.customer_name ?? null,
@@ -227,7 +248,10 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
             // follow-up task per invoice, create an opaque experience link, then queue an email
             // when the optional transactional-email infrastructure is available. Payment
             // processing never fails because email delivery is unavailable.
-            if ((event.type === "invoice.paid" || event.type === "invoice.payment_succeeded") && isPaid) {
+            if (
+              (event.type === "invoice.paid" || event.type === "invoice.payment_succeeded") &&
+              isPaid
+            ) {
               const followupKey = `post-payment:${invoice.id}`;
               const { data: followupTask, error: followupClaimErr } = await supabaseAdmin
                 .from("automation_tasks" as any)
@@ -247,9 +271,13 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
                 .maybeSingle();
 
               if (!followupClaimErr && followupTask) {
-                const { ensurePaymentExperienceToken } = await import("@/lib/invoice-security.server");
+                const { ensurePaymentExperienceToken } =
+                  await import("@/lib/invoice-security.server");
                 const token = await ensurePaymentExperienceToken(invoice.id);
-                const siteUrl = (process.env.PUBLIC_SITE_URL || "https://ocarinaspa.ca").replace(/\/$/, "");
+                const siteUrl = (process.env.PUBLIC_SITE_URL || "https://ocarinaspa.ca").replace(
+                  /\/$/,
+                  "",
+                );
                 const experienceUrl = `${siteUrl}/paiement-confirme?t=${encodeURIComponent(token)}`;
                 const recipient = customer?.email ?? invoice.customer_email ?? null;
                 let deliveryStatus = "needs_delivery";
@@ -257,7 +285,8 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
 
                 if (recipient) {
                   try {
-                    const { enqueueTransactionalEmail, escapeEmailHtml } = await import("@/lib/email-queue.server");
+                    const { enqueueTransactionalEmail, escapeEmailHtml } =
+                      await import("@/lib/email-queue.server");
                     const clientName = customer?.name?.trim() || "";
                     const greeting = clientName ? `Bonjour ${clientName},` : "Bonjour,";
                     const queued = await enqueueTransactionalEmail({
@@ -276,7 +305,8 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
                         `Ce lien est personnel et expire automatiquement.`,
                     });
                     deliveryStatus = queued ? "completed" : "needs_delivery";
-                    if (!queued) deliveryError = "Infrastructure courriel non configurée ou indisponible.";
+                    if (!queued)
+                      deliveryError = "Infrastructure courriel non configurée ou indisponible.";
                   } catch (emailErr) {
                     deliveryError = emailErr instanceof Error ? emailErr.message : String(emailErr);
                   }
@@ -309,14 +339,21 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
                   },
                 });
               } else if (followupClaimErr && !/duplicate|unique/i.test(followupClaimErr.message)) {
-                console.error("[stripe-webhook] follow-up task claim failed", followupClaimErr.message);
+                console.error(
+                  "[stripe-webhook] follow-up task claim failed",
+                  followupClaimErr.message,
+                );
               }
             }
           }
 
           await supabaseAdmin
             .from("stripe_webhook_events" as any)
-            .update({ status: "processed", processed_at: new Date().toISOString(), error_message: null })
+            .update({
+              status: "processed",
+              processed_at: new Date().toISOString(),
+              error_message: null,
+            })
             .eq("event_id", event.id);
           return new Response("ok", { status: 200 });
         } catch (err) {
@@ -324,7 +361,11 @@ export const Route = createFileRoute("/api/public/stripe-webhook")({
           console.error("[stripe-webhook] processing error", err);
           await supabaseAdmin
             .from("stripe_webhook_events" as any)
-            .update({ status: "failed", processed_at: new Date().toISOString(), error_message: message.slice(0, 2000) })
+            .update({
+              status: "failed",
+              processed_at: new Date().toISOString(),
+              error_message: message.slice(0, 2000),
+            })
             .eq("event_id", event.id);
           return new Response("Processing error", { status: 500 });
         }

@@ -17,7 +17,9 @@ function loadStripeJs() {
   if (stripeJsPromise) return stripeJsPromise;
 
   stripeJsPromise = new Promise<void>((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>('script[src="https://js.stripe.com/v3/"]');
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[src="https://js.stripe.com/v3/"]',
+    );
     if (existing) {
       existing.addEventListener("load", () => resolve(), { once: true });
       existing.addEventListener("error", () => reject(new Error("Stripe.js unavailable")), {
@@ -87,7 +89,9 @@ export function InvoiceStripePayment({
       } catch (err) {
         console.error("[stripe-elements] initialization failed", err);
         if (!cancelled) {
-          setError("Le formulaire sécurisé n’a pas pu charger. Utilisez le paiement Stripe externe ci-dessous.");
+          setError(
+            "Le formulaire sécurisé n’a pas pu charger. Utilisez le paiement Stripe externe ci-dessous.",
+          );
         }
       }
     })();
@@ -120,7 +124,9 @@ export function InvoiceStripePayment({
       }
     } catch (err) {
       console.error("[stripe-elements] confirm failed", err);
-      setError("Le paiement n’a pas pu être confirmé. Réessayez ou utilisez la page Stripe sécurisée.");
+      setError(
+        "Le paiement n’a pas pu être confirmé. Réessayez ou utilisez la page Stripe sécurisée.",
+      );
     } finally {
       setSubmitting(false);
     }
@@ -135,7 +141,8 @@ export function InvoiceStripePayment({
         <div>
           <p className="font-semibold">Paiement sécurisé sur OcarinaSpa.ca</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Le formulaire de carte est fourni directement par Stripe. Ocarina Spa ne reçoit ni ne stocke votre numéro de carte.
+            Le formulaire de carte est fourni directement par Stripe. Ocarina Spa ne reçoit ni ne
+            stocke votre numéro de carte.
           </p>
         </div>
       </div>
@@ -157,9 +164,13 @@ export function InvoiceStripePayment({
         <div className="mt-4 flex flex-wrap gap-2">
           <Button type="submit" size="lg" disabled={!ready || submitting}>
             {submitting ? (
-              <><Loader2 className="h-4 w-4 animate-spin" /> Paiement en cours…</>
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" /> Paiement en cours…
+              </>
             ) : (
-              <><ShieldCheck className="h-4 w-4" /> Confirmer le paiement</>
+              <>
+                <ShieldCheck className="h-4 w-4" /> Confirmer le paiement
+              </>
             )}
           </Button>
           <Button type="button" variant="outline" size="lg" onClick={onBack} disabled={submitting}>

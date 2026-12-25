@@ -17,7 +17,12 @@ export function readPrivacyConsent(): PrivacyConsent | null {
     const raw = window.localStorage.getItem(PRIVACY_CONSENT_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<PrivacyConsent>;
-    if (parsed.version !== 1 || typeof parsed.analytics !== "boolean" || typeof parsed.marketing !== "boolean") return null;
+    if (
+      parsed.version !== 1 ||
+      typeof parsed.analytics !== "boolean" ||
+      typeof parsed.marketing !== "boolean"
+    )
+      return null;
     return {
       version: 1,
       analytics: parsed.analytics,
@@ -29,7 +34,9 @@ export function readPrivacyConsent(): PrivacyConsent | null {
   }
 }
 
-export function savePrivacyConsent(input: Pick<PrivacyConsent, "analytics" | "marketing">): PrivacyConsent {
+export function savePrivacyConsent(
+  input: Pick<PrivacyConsent, "analytics" | "marketing">,
+): PrivacyConsent {
   const value: PrivacyConsent = { version: 1, ...input, decidedAt: new Date().toISOString() };
   if (typeof window !== "undefined") {
     window.localStorage.setItem(PRIVACY_CONSENT_STORAGE_KEY, JSON.stringify(value));

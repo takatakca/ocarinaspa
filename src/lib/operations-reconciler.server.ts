@@ -21,7 +21,9 @@ function paidAtIso(invoice: import("stripe").Stripe.Invoice) {
  * Deterministic operational watchdog. No AI is used here: Stripe + DB state are reconciled
  * from canonical records so the system can recover from a missed webhook or email outage.
  */
-export async function reconcileOperationsCore(actorType: "system" | "admin" = "system"): Promise<ReconcileReport> {
+export async function reconcileOperationsCore(
+  actorType: "system" | "admin" = "system",
+): Promise<ReconcileReport> {
   const stripe = getStripe();
   await assertStripeAccountMatches();
   const report: ReconcileReport = {
@@ -35,7 +37,9 @@ export async function reconcileOperationsCore(actorType: "system" | "admin" = "s
 
   const { data: invoices, error: invoicesError } = await supabaseAdmin
     .from("stripe_invoices" as any)
-    .select("stripe_invoice_id,status,payment_method,paid_at,interac_received_at,invoice_number,customer_email,customer_name")
+    .select(
+      "stripe_invoice_id,status,payment_method,paid_at,interac_received_at,invoice_number,customer_email,customer_name",
+    )
     .in("status", ["open", "pending_interac", "uncollectible"])
     .order("created_at", { ascending: false })
     .limit(100);
@@ -98,7 +102,9 @@ export async function reconcileOperationsCore(actorType: "system" | "admin" = "s
         );
       }
     } catch (error) {
-      report.warnings.push(`Facture ${local.invoice_number ?? local.stripe_invoice_id}: ${error instanceof Error ? error.message : String(error)}`);
+      report.warnings.push(
+        `Facture ${local.invoice_number ?? local.stripe_invoice_id}: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
   }
 
@@ -128,7 +134,12 @@ export async function reconcileOperationsCore(actorType: "system" | "admin" = "s
           status: "needs_attention",
           idempotency_key: `credit-reserved-review:${credit.id}:${credit.reserved_request_id ?? "unknown"}`,
           instruction: `Vérifier le crédit réservé ${credit.credit_code}; ne pas le réactiver sans contrôler la facture Stripe associée.`,
-          input: { creditId: credit.id, creditCode: credit.credit_code, reservedAt: credit.reserved_at, requestId: credit.reserved_request_id },
+          input: {
+            creditId: credit.id,
+            creditCode: credit.credit_code,
+            reservedAt: credit.reserved_at,
+            requestId: credit.reserved_request_id,
+          },
         } as any,
         { onConflict: "idempotency_key", ignoreDuplicates: true },
       );
@@ -155,13 +166,18 @@ export async function reconcileOperationsCore(actorType: "system" | "admin" = "s
         if (!experienceUrl) {
           const { ensurePaymentExperienceToken } = await import("@/lib/invoice-security.server");
           const token = await ensurePaymentExperienceToken(invoiceId);
-          const siteUrl = (process.env.PUBLIC_SITE_URL || "https://ocarinaspa.ca").replace(/\/$/, "");
+          const siteUrl = (process.env.PUBLIC_SITE_URL || "https://ocarinaspa.ca").replace(
+            /\/$/,
+            "",
+          );
           experienceUrl = `${siteUrl}/paiement-confirme?t=${encodeURIComponent(token)}`;
         }
-        const recipient = typeof task.input?.customerEmail === "string" ? task.input.customerEmail : null;
+        const recipient =
+          typeof task.input?.customerEmail === "string" ? task.input.customerEmail : null;
         if (!recipient) continue;
         const invoiceNumber = String(task.input?.invoiceNumber || invoiceId);
-        const name = typeof task.input?.customerName === "string" ? task.input.customerName.trim() : "";
+        const name =
+          typeof task.input?.customerName === "string" ? task.input.customerName.trim() : "";
         const greeting = name ? `Bonjour ${name},` : "Bonjour,";
         const queued = await enqueueTransactionalEmail({
           to: recipient,
@@ -174,21 +190,29 @@ export async function reconcileOperationsCore(actorType: "system" | "admin" = "s
           text: `${greeting}\n\nVotre facture ${invoiceNumber} est payée.\nÉvaluez votre expérience : ${experienceUrl}`,
         });
         if (queued) {
-          await supabaseAdmin.from("automation_tasks" as any).update({
-            status: "completed",
-            output: { ...(task.output ?? {}), experienceUrl, delivery: "email_queued" },
-            error_message: null,
-            completed_at: new Date().toISOString(),
-          } as any).eq("id", task.id);
+          await supabaseAdmin
+            .from("automation_tasks" as any)
+            .update({
+              status: "completed",
+              output: { ...(task.output ?? {}), experienceUrl, delivery: "email_queued" },
+              error_message: null,
+              completed_at: new Date().toISOString(),
+            } as any)
+            .eq("id", task.id);
           report.deliveredFollowups += 1;
         } else if (experienceUrl) {
-          await supabaseAdmin.from("automation_tasks" as any).update({
-            output: { ...(task.output ?? {}), experienceUrl, delivery: "manual_required" },
-            error_message: "Infrastructure courriel non configurée ou indisponible.",
-          } as any).eq("id", task.id);
+          await supabaseAdmin
+            .from("automation_tasks" as any)
+            .update({
+              output: { ...(task.output ?? {}), experienceUrl, delivery: "manual_required" },
+              error_message: "Infrastructure courriel non configurée ou indisponible.",
+            } as any)
+            .eq("id", task.id);
         }
       } catch (error) {
-        report.warnings.push(`Suivi ${task.id}: ${error instanceof Error ? error.message : String(error)}`);
+        report.warnings.push(
+          `Suivi ${task.id}: ${error instanceof Error ? error.message : String(error)}`,
+        );
       }
     }
   }

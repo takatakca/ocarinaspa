@@ -8,22 +8,30 @@ describe("consent and optional tag behavior without network access", () => {
     scripts = [];
     reload = vi.fn();
     const values = new Map<string, string>();
-    vi.stubGlobal("window", Object.assign(new EventTarget(), {
-      location: { reload },
-      localStorage: {
-        getItem: (key: string) => values.get(key) ?? null,
-        setItem: (key: string, value: string) => values.set(key, value),
-        removeItem: (key: string) => values.delete(key),
-      },
-    }));
+    vi.stubGlobal(
+      "window",
+      Object.assign(new EventTarget(), {
+        location: { reload },
+        localStorage: {
+          getItem: (key: string) => values.get(key) ?? null,
+          setItem: (key: string, value: string) => values.set(key, value),
+          removeItem: (key: string) => values.delete(key),
+        },
+      }),
+    );
     vi.stubGlobal("document", {
       getElementById: (id: string) => scripts.find((s) => s.id === id),
       createElement: () => ({ id: "", src: "" }),
       head: { appendChild: (script: { id: string; src: string }) => scripts.push(script) },
     });
-    for (const key of ["VITE_GTM_ID", "VITE_META_PIXEL_ID", "VITE_TIKTOK_PIXEL_ID", "VITE_GA4_ID"]) vi.stubEnv(key, "");
+    for (const key of ["VITE_GTM_ID", "VITE_META_PIXEL_ID", "VITE_TIKTOK_PIXEL_ID", "VITE_GA4_ID"])
+      vi.stubEnv(key, "");
   });
-  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
 
   it("loads nothing before choice or after refusal even with optional IDs configured", async () => {
     vi.stubEnv("VITE_GTM_ID", "GTM-TEST123");
@@ -58,7 +66,11 @@ describe("consent and optional tag behavior without network access", () => {
     expect(seen).toHaveBeenLastCalledWith(null);
     expect(reload).toHaveBeenCalledTimes(1);
     const last = Array.from(window.dataLayer?.at(-1) ?? []);
-    expect(last).toEqual(["consent", "update", expect.objectContaining({ analytics_storage: "denied", ad_storage: "denied" })]);
+    expect(last).toEqual([
+      "consent",
+      "update",
+      expect.objectContaining({ analytics_storage: "denied", ad_storage: "denied" }),
+    ]);
     unsubscribe();
     const count = seen.mock.calls.length;
     consent.saveConsent({ analytics: false, marketing: false });

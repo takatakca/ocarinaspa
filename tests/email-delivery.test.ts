@@ -1,11 +1,23 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { enqueueTransactionalEmail, escapeEmailHtml, isSmtpConfigured } from "@/lib/email-queue.server";
+import {
+  enqueueTransactionalEmail,
+  escapeEmailHtml,
+  isSmtpConfigured,
+} from "@/lib/email-queue.server";
 
 const message = { to: "test@example.invalid", subject: "Test", html: "<p>Test</p>", text: "Test" };
 
 describe("transactional SMTP configuration", () => {
   beforeEach(() => {
-    for (const key of ["SMTP_HOST", "SMTP_PORT", "SMTP_SECURE", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "EMAIL_FROM"]) {
+    for (const key of [
+      "SMTP_HOST",
+      "SMTP_PORT",
+      "SMTP_SECURE",
+      "SMTP_USER",
+      "SMTP_PASSWORD",
+      "SMTP_FROM",
+      "EMAIL_FROM",
+    ]) {
       vi.stubEnv(key, "");
     }
     vi.spyOn(console, "error").mockImplementation(() => {});

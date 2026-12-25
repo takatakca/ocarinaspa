@@ -4,9 +4,9 @@ import { quebecMunicipalities, SEO_INDEXED_CITY_SLUGS } from "@/data/quebecMunic
 import { MapPin } from "lucide-react";
 import { altLinks } from "@/lib/seo";
 
-const priorityCities = SEO_INDEXED_CITY_SLUGS
-  .map((slug) => quebecMunicipalities.find((m) => m.slug === slug))
-  .filter(Boolean) as typeof quebecMunicipalities;
+const priorityCities = SEO_INDEXED_CITY_SLUGS.map((slug) =>
+  quebecMunicipalities.find((m) => m.slug === slug),
+).filter(Boolean) as typeof quebecMunicipalities;
 
 const grouped = Array.from(
   priorityCities.reduce((map, city) => {
@@ -45,8 +45,8 @@ export const Route = createFileRoute("/regions")({
           </h1>
           <p className="mt-4 text-muted-foreground max-w-2xl">
             Nous concentrons le service mobile sur les secteurs ci-dessous. Pour une autre
-            municipalité, communiquez avec nous : le déplacement est confirmé selon la distance,
-            le type de réparation et la disponibilité.
+            municipalité, communiquez avec nous : le déplacement est confirmé selon la distance, le
+            type de réparation et la disponibilité.
           </p>
         </div>
       </section>

@@ -5,7 +5,9 @@ import type { Database } from "./types";
 function createSupabaseClient() {
   const server = typeof window === "undefined";
   const url = import.meta.env.VITE_SUPABASE_URL || (server ? process.env.SUPABASE_URL : undefined);
-  const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || (server ? process.env.SUPABASE_PUBLISHABLE_KEY : undefined);
+  const key =
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    (server ? process.env.SUPABASE_PUBLISHABLE_KEY : undefined);
 
   if (!url || !key) {
     console.error("[Supabase] Public Supabase configuration is incomplete.");

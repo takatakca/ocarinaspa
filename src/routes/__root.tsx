@@ -34,13 +34,25 @@ export const Route = createRootRoute({
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Ocarina Spa Québec — Réparation de spas" },
-      { name: "description", content: "Spécialiste en réparation, installation, ouverture, fermeture et entretien de spas. Service à domicile dans les zones desservies au Québec." },
+      {
+        name: "description",
+        content:
+          "Spécialiste en réparation, installation, ouverture, fermeture et entretien de spas. Service à domicile dans les zones desservies au Québec.",
+      },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "format-detection", content: "telephone=yes" },
       { property: "og:title", content: "Ocarina Spa Québec — Réparation et installation de spas" },
       { name: "twitter:title", content: "Ocarina Spa Québec — Réparation et installation de spas" },
-      { property: "og:description", content: "Spécialiste en réparation, installation, ouverture, fermeture et entretien de spas. Service à domicile dans les zones desservies au Québec." },
-      { name: "twitter:description", content: "Spécialiste en réparation, installation, ouverture, fermeture et entretien de spas. Service à domicile dans les zones desservies au Québec." },
+      {
+        property: "og:description",
+        content:
+          "Spécialiste en réparation, installation, ouverture, fermeture et entretien de spas. Service à domicile dans les zones desservies au Québec.",
+      },
+      {
+        name: "twitter:description",
+        content:
+          "Spécialiste en réparation, installation, ouverture, fermeture et entretien de spas. Service à domicile dans les zones desservies au Québec.",
+      },
       { property: "og:image", content: "https://ocarinaspa.ca/ocarina-logo.png" },
       { name: "twitter:image", content: "https://ocarinaspa.ca/ocarina-logo.png" },
       { property: "og:type", content: "website" },

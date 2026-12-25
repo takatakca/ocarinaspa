@@ -16,7 +16,10 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { getPostPaymentStatus, submitPostPaymentRating } from "@/lib/post-payment.functions";
-import { getPublicExperienceConfig, type PublicExperienceConfig } from "@/lib/public-experience.functions";
+import {
+  getPublicExperienceConfig,
+  type PublicExperienceConfig,
+} from "@/lib/public-experience.functions";
 import { SITE } from "@/lib/seo";
 import {
   trackPostPaymentRatingStarted,
@@ -56,7 +59,9 @@ function PaiementConfirmePage() {
     needsFollowup: boolean;
   } | null>(null);
   const [loading, setLoading] = useState(false);
-  const [paymentState, setPaymentState] = useState<"checking" | "paid" | "not_paid" | "invalid">(token ? "checking" : "invalid");
+  const [paymentState, setPaymentState] = useState<"checking" | "paid" | "not_paid" | "invalid">(
+    token ? "checking" : "invalid",
+  );
   const [publicConfig, setPublicConfig] = useState<PublicExperienceConfig>({
     googleReviewUrl: null,
     facebookPageUrl: null,
@@ -81,7 +86,9 @@ function PaiementConfirmePage() {
         })
         .catch(() => setPaymentState("invalid"));
     }
-    configFn().then(setPublicConfig).catch(() => undefined);
+    configFn()
+      .then(setPublicConfig)
+      .catch(() => undefined);
   }, [token]);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -147,9 +154,17 @@ function PaiementConfirmePage() {
         <Header />
         <main className="min-h-[70vh] bg-surface py-12 px-4">
           <div className="max-w-lg mx-auto bg-background border border-border rounded-xl p-7 text-center shadow-sm">
-            {checking ? <Loader2 className="w-8 h-8 animate-spin mx-auto text-brand mb-3" /> : <AlertCircle className="w-10 h-10 mx-auto text-amber-600 mb-3" />}
+            {checking ? (
+              <Loader2 className="w-8 h-8 animate-spin mx-auto text-brand mb-3" />
+            ) : (
+              <AlertCircle className="w-10 h-10 mx-auto text-amber-600 mb-3" />
+            )}
             <h1 className="font-display text-2xl font-bold">
-              {checking ? "Vérification du paiement" : paymentState === "not_paid" ? "Paiement non confirmé" : "Lien non valide"}
+              {checking
+                ? "Vérification du paiement"
+                : paymentState === "not_paid"
+                  ? "Paiement non confirmé"
+                  : "Lien non valide"}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground">
               {checking
@@ -177,7 +192,9 @@ function PaiementConfirmePage() {
         <div className="max-w-2xl mx-auto space-y-6">
           <div className="text-center">
             <CheckCircle2 className="w-16 h-16 text-green-600 mx-auto mb-3" />
-            <h1 className="font-display text-3xl md:text-4xl font-bold">Merci pour votre paiement</h1>
+            <h1 className="font-display text-3xl md:text-4xl font-bold">
+              Merci pour votre paiement
+            </h1>
             <p className="text-muted-foreground mt-2">
               Votre retour nous aide à améliorer le service Ocarina Spa.
             </p>
@@ -187,7 +204,9 @@ function PaiementConfirmePage() {
             <div className="bg-background rounded-xl border border-border shadow-sm p-6 md:p-8">
               <form onSubmit={handleSubmit} className="space-y-5">
                 <div>
-                  <p className="font-medium mb-3">Comment évaluez-vous votre expérience générale ?</p>
+                  <p className="font-medium mb-3">
+                    Comment évaluez-vous votre expérience générale ?
+                  </p>
                   <div className="flex gap-2 flex-wrap">
                     {[1, 2, 3, 4, 5].map((n) => (
                       <button
@@ -253,7 +272,11 @@ function GoogleReviewCard({
 }) {
   return (
     <div className="bg-background rounded-xl border border-border shadow-sm p-6">
-      <h2 className={secondary ? "font-display text-lg font-semibold" : "font-display text-xl font-semibold"}>
+      <h2
+        className={
+          secondary ? "font-display text-lg font-semibold" : "font-display text-xl font-semibold"
+        }
+      >
         {secondary ? "Partager mon expérience sur Google" : "Partager votre expérience sur Google"}
       </h2>
       <p className="text-sm text-muted-foreground mt-2">
@@ -292,9 +315,9 @@ function SurveyCard({ surveyToken }: { surveyToken: string }) {
         <div className="flex-1">
           <h3 className="font-semibold">Aidez-nous à améliorer notre service</h3>
           <p className="text-sm text-muted-foreground mt-1">
-            Complétez notre court sondage interne et recevez un crédit magasin égal à 10&nbsp;%
-            du montant réellement payé, applicable sur un prochain service Ocarina Spa. Ce crédit
-            est lié uniquement au sondage interne, jamais à un avis public.
+            Complétez notre court sondage interne et recevez un crédit magasin égal à 10&nbsp;% du
+            montant réellement payé, applicable sur un prochain service Ocarina Spa. Ce crédit est
+            lié uniquement au sondage interne, jamais à un avis public.
           </p>
           <a
             href={`/sondage?token=${encodeURIComponent(surveyToken)}`}
@@ -330,8 +353,9 @@ function PostRatingActions({
             Nous voulons améliorer votre expérience
           </h2>
           <p className="text-sm mt-2">
-            Expliquez-nous ce qui s'est passé dans le sondage, demandez un rappel ou posez une question.
-            Votre demande a été signalée à notre équipe{needsFollowup ? " pour un suivi" : ""}.
+            Expliquez-nous ce qui s'est passé dans le sondage, demandez un rappel ou posez une
+            question. Votre demande a été signalée à notre équipe
+            {needsFollowup ? " pour un suivi" : ""}.
           </p>
           <a
             href={`tel:${SITE.phoneTel}`}

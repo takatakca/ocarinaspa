@@ -62,7 +62,9 @@ function SondagePage() {
   });
 
   useEffect(() => {
-    configFn().then((c) => setFacebookUrl(c.facebookPageUrl)).catch(() => undefined);
+    configFn()
+      .then((c) => setFacebookUrl(c.facebookPageUrl))
+      .catch(() => undefined);
     if (!token) {
       setLoading(false);
       return;
@@ -319,9 +321,10 @@ function SurveyThankYou({
 }) {
   const value =
     valueCents != null
-      ? new Intl.NumberFormat("fr-CA", { style: "currency", currency: currency.toUpperCase() }).format(
-          valueCents / 100,
-        )
+      ? new Intl.NumberFormat("fr-CA", {
+          style: "currency",
+          currency: currency.toUpperCase(),
+        }).format(valueCents / 100)
       : null;
   const exp = expiresAt ? new Date(expiresAt).toLocaleDateString("fr-CA") : null;
   async function copy() {
@@ -343,9 +346,7 @@ function SurveyThankYou({
 
         {code && (
           <div className="mt-6 border border-border rounded-lg p-5 bg-surface">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
-              Votre crédit
-            </p>
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">Votre crédit</p>
             <p className="font-display text-3xl font-bold text-brand mt-1">
               {value ?? "10 % de crédit"}
             </p>
@@ -363,8 +364,8 @@ function SurveyThankYou({
             </div>
             {exp && (
               <p className="text-xs text-muted-foreground mt-3">
-                Valide jusqu'au {exp} — utilisable une seule fois sur une prochaine facture
-                Ocarina Spa. Non monnayable, non transférable, non cumulable.
+                Valide jusqu'au {exp} — utilisable une seule fois sur une prochaine facture Ocarina
+                Spa. Non monnayable, non transférable, non cumulable.
               </p>
             )}
           </div>

@@ -1,5 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { quebecMunicipalities, SERVICE_TYPES, isSeoIndexedServicePage } from "@/data/quebecMunicipalities";
+import {
+  quebecMunicipalities,
+  SERVICE_TYPES,
+  isSeoIndexedServicePage,
+} from "@/data/quebecMunicipalities";
 import { SITE } from "@/lib/seo";
 
 const BASE = SITE.domain;

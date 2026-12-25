@@ -53,7 +53,8 @@ export const selectInteracPayment = createServerFn({ method: "POST" })
       return { ok: false as const, reason: "rate_limited" };
     }
 
-    const { verifyInvoiceIdentity, customerFromInvoice } = await import("./invoice-security.server");
+    const { verifyInvoiceIdentity, customerFromInvoice } =
+      await import("./invoice-security.server");
     const verified = await verifyInvoiceIdentity(data.invoiceNumber, data.emailOrPhone);
     if (!verified.ok) return { ok: false as const, reason: "not_found" };
 
@@ -67,7 +68,7 @@ export const selectInteracPayment = createServerFn({ method: "POST" })
       {
         stripe_invoice_id: invoice.id,
         stripe_customer_id:
-          typeof invoice.customer === "string" ? invoice.customer : customer?.id ?? null,
+          typeof invoice.customer === "string" ? invoice.customer : (customer?.id ?? null),
         invoice_number: invoice.number ?? null,
         customer_name: customer?.name ?? null,
         customer_email: customer?.email ?? invoice.customer_email ?? null,
@@ -107,7 +108,9 @@ export const getPostPaymentStatus = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => z.object({ token: z.string().trim().min(32).max(180) }).parse(d))
   .handler(async ({ data }) => {
     const { consumePublicRateLimit } = await import("./public-security.server");
-    if (!(await consumePublicRateLimit("post_payment_status", 30, 60 * 60, data.token.slice(0, 16)))) {
+    if (
+      !(await consumePublicRateLimit("post_payment_status", 30, 60 * 60, data.token.slice(0, 16)))
+    ) {
       return { ok: false as const, reason: "rate_limited" as const };
     }
     const { invoiceFromExperienceToken } = await import("./invoice-security.server");
@@ -133,13 +136,14 @@ export const submitPostPaymentRating = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => RatingInput.parse(d))
   .handler(async ({ data }) => {
     const { consumePublicRateLimit } = await import("./public-security.server");
-    if (!(await consumePublicRateLimit("post_payment_rating", 10, 60 * 60, data.token.slice(0, 16)))) {
+    if (
+      !(await consumePublicRateLimit("post_payment_rating", 10, 60 * 60, data.token.slice(0, 16)))
+    ) {
       return { ok: false as const, reason: "rate_limited" };
     }
 
-    const { invoiceFromExperienceToken, customerFromInvoice } = await import(
-      "./invoice-security.server"
-    );
+    const { invoiceFromExperienceToken, customerFromInvoice } =
+      await import("./invoice-security.server");
     const invoice = await invoiceFromExperienceToken(data.token);
     if (!invoice) return { ok: false as const, reason: "invalid_token" };
     if (invoice.status !== "paid") return { ok: false as const, reason: "not_paid" };
@@ -166,7 +170,7 @@ export const submitPostPaymentRating = createServerFn({ method: "POST" })
       {
         stripe_invoice_id: invoice.id,
         stripe_customer_id:
-          typeof invoice.customer === "string" ? invoice.customer : customer?.id ?? null,
+          typeof invoice.customer === "string" ? invoice.customer : (customer?.id ?? null),
         invoice_number: invoice.number ?? null,
         customer_name: customer?.name ?? null,
         customer_email: customer?.email ?? invoice.customer_email ?? null,
@@ -226,7 +230,11 @@ export const submitPostPaymentRating = createServerFn({ method: "POST" })
       entityId: invoice.id,
       eventType: "customer.rating_recorded",
       actorType: "customer",
-      payload: { rating: effectiveRating, needsFollowup, replayProtected: effectiveRating !== data.rating },
+      payload: {
+        rating: effectiveRating,
+        needsFollowup,
+        replayProtected: effectiveRating !== data.rating,
+      },
     });
 
     return {
@@ -379,7 +387,8 @@ export const submitSurvey = createServerFn({ method: "POST" })
             creditValueCents,
             currency,
           },
-          error_message: "La création automatique du crédit a échoué après la soumission du sondage.",
+          error_message:
+            "La création automatique du crédit a échoué après la soumission du sondage.",
         } as any,
         { onConflict: "idempotency_key" },
       );

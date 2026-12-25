@@ -36,7 +36,9 @@ async function generateDiagnostic(data: z.infer<typeof LeadInput>): Promise<Diag
   try {
     return DiagnosticResultSchema.parse(preDiagnose(data));
   } catch {
-    throw new Error("Le pré-diagnostic n'a pas pu être validé. Un technicien pourra vous rappeler.");
+    throw new Error(
+      "Le pré-diagnostic n'a pas pu être validé. Un technicien pourra vous rappeler.",
+    );
   }
 }
 
@@ -108,21 +110,24 @@ export const submitDiagnosticLead = createServerFn({ method: "POST" })
         payload: { urgency: result.urgency, recommendCall: result.recommendCall },
       });
       if (result.recommendCall || result.urgency === "haute") {
-        await supabaseAdmin.from("automation_tasks" as any).upsert({
-          task_type: "diagnostic_followup",
-          idempotency_key: `diagnostic-followup:${inserted.id}`,
-          status: "needs_input",
-          instruction: "Rappeler le client après le pré-diagnostic.",
-          input: {
-            diagnosticLeadId: inserted.id,
-            customerName: data.full_name,
-            customerEmail: data.email,
-            customerPhone: data.phone,
-            city: data.city,
-            brand: data.brand,
-            urgency: result.urgency,
-          },
-        } as any, { onConflict: "idempotency_key", ignoreDuplicates: true });
+        await supabaseAdmin.from("automation_tasks" as any).upsert(
+          {
+            task_type: "diagnostic_followup",
+            idempotency_key: `diagnostic-followup:${inserted.id}`,
+            status: "needs_input",
+            instruction: "Rappeler le client après le pré-diagnostic.",
+            input: {
+              diagnosticLeadId: inserted.id,
+              customerName: data.full_name,
+              customerEmail: data.email,
+              customerPhone: data.phone,
+              city: data.city,
+              brand: data.brand,
+              urgency: result.urgency,
+            },
+          } as any,
+          { onConflict: "idempotency_key", ignoreDuplicates: true },
+        );
       }
       return { ok: true as const, leadSaved: true as const, result };
     } catch (err) {
@@ -134,21 +139,29 @@ export const submitDiagnosticLead = createServerFn({ method: "POST" })
         actorType: "automation",
         payload: { message: message.slice(0, 300) },
       });
-      await supabaseAdmin.from("automation_tasks" as any).upsert({
-        task_type: "diagnostic_followup",
-        idempotency_key: `diagnostic-followup:${inserted.id}`,
-        status: "needs_input",
-        instruction: "Pré-diagnostic automatisé indisponible : rappeler le client.",
-        input: {
-          diagnosticLeadId: inserted.id,
-          customerName: data.full_name,
-          customerEmail: data.email,
-          customerPhone: data.phone,
-          city: data.city,
-          brand: data.brand,
-        },
-        error_message: message.slice(0, 2000),
-      } as any, { onConflict: "idempotency_key", ignoreDuplicates: false });
-      return { ok: true as const, leadSaved: true as const, result: null, diagnosticError: message };
+      await supabaseAdmin.from("automation_tasks" as any).upsert(
+        {
+          task_type: "diagnostic_followup",
+          idempotency_key: `diagnostic-followup:${inserted.id}`,
+          status: "needs_input",
+          instruction: "Pré-diagnostic automatisé indisponible : rappeler le client.",
+          input: {
+            diagnosticLeadId: inserted.id,
+            customerName: data.full_name,
+            customerEmail: data.email,
+            customerPhone: data.phone,
+            city: data.city,
+            brand: data.brand,
+          },
+          error_message: message.slice(0, 2000),
+        } as any,
+        { onConflict: "idempotency_key", ignoreDuplicates: false },
+      );
+      return {
+        ok: true as const,
+        leadSaved: true as const,
+        result: null,
+        diagnosticError: message,
+      };
     }
   });

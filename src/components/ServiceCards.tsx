@@ -22,7 +22,10 @@ export function ServiceCards() {
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((it) => (
-            <div key={it.title} className="bg-white/5 border border-white/10 rounded-xl p-6 text-center">
+            <div
+              key={it.title}
+              className="bg-white/5 border border-white/10 rounded-xl p-6 text-center"
+            >
               <it.icon className="w-10 h-10 mx-auto text-brand" strokeWidth={1.75} />
               <h3 className="mt-4 font-display text-xl font-semibold">{it.title}</h3>
               <p className="mt-2 text-sm opacity-80">{it.desc}</p>

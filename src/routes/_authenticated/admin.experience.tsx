@@ -14,7 +14,11 @@ import {
   type AdminServiceQuestionRow,
   type AdminFollowupRow,
 } from "@/lib/admin-experience.functions";
-import { checkIsAdmin, listAdminInvoices, type AdminInvoiceRow } from "@/lib/admin-invoices.functions";
+import {
+  checkIsAdmin,
+  listAdminInvoices,
+  type AdminInvoiceRow,
+} from "@/lib/admin-invoices.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -123,7 +127,9 @@ function AdminExperiencePage() {
     const ratings = surveys.map((s) => s.overall_rating).filter((n): n is number => n != null);
     const avg = ratings.length ? ratings.reduce((a, b) => a + b, 0) / ratings.length : 0;
     const activeCredits = credits.filter((c) => c.status === "active").length;
-    const openQuestions = questions.filter((q) => q.status !== "answered" && q.status !== "closed").length;
+    const openQuestions = questions.filter(
+      (q) => q.status !== "answered" && q.status !== "closed",
+    ).length;
     const pendingInterac = invoices.filter((i) => i.status === "pending_interac").length;
     return {
       avgRating: avg,
@@ -251,9 +257,7 @@ function AdminExperiencePage() {
           <TabsTrigger value="surveys">Sondages ({surveys.length})</TabsTrigger>
           <TabsTrigger value="credits">Crédits ({credits.length})</TabsTrigger>
           <TabsTrigger value="questions">Questions ({questions.length})</TabsTrigger>
-          <TabsTrigger value="followups">
-            À rappeler ({followups.length})
-          </TabsTrigger>
+          <TabsTrigger value="followups">À rappeler ({followups.length})</TabsTrigger>
         </TabsList>
 
         {/* SURVEYS */}
@@ -307,9 +311,7 @@ function AdminExperiencePage() {
                           {s.customer_email ?? ""}
                         </div>
                       </TableCell>
-                      <TableCell className="font-mono text-xs">
-                        {s.invoice_number ?? "—"}
-                      </TableCell>
+                      <TableCell className="font-mono text-xs">{s.invoice_number ?? "—"}</TableCell>
                       <TableCell>
                         <RatingBadge rating={s.overall_rating} />
                       </TableCell>
@@ -383,9 +385,7 @@ function AdminExperiencePage() {
                           {c.customer_email ?? ""}
                         </div>
                       </TableCell>
-                      <TableCell className="font-mono text-xs">
-                        {c.invoice_number ?? "—"}
-                      </TableCell>
+                      <TableCell className="font-mono text-xs">{c.invoice_number ?? "—"}</TableCell>
                       <TableCell className="text-sm">
                         {c.credit_value_percent}%{" "}
                         <span className="text-muted-foreground">
@@ -463,9 +463,7 @@ function AdminExperiencePage() {
                           {q.customer_phone ?? ""}
                         </div>
                       </TableCell>
-                      <TableCell className="font-mono text-xs">
-                        {q.invoice_number ?? "—"}
-                      </TableCell>
+                      <TableCell className="font-mono text-xs">{q.invoice_number ?? "—"}</TableCell>
                       <TableCell className="text-sm max-w-md">{q.question}</TableCell>
                       <TableCell>
                         <QuestionStatusBadge status={q.status} />
@@ -522,21 +520,13 @@ function AdminExperiencePage() {
                         <div>{f.customer_email ?? ""}</div>
                         <div className="text-muted-foreground">{f.customer_phone ?? ""}</div>
                       </TableCell>
-                      <TableCell className="font-mono text-xs">
-                        {f.invoice_number ?? "—"}
-                      </TableCell>
+                      <TableCell className="font-mono text-xs">{f.invoice_number ?? "—"}</TableCell>
                       <TableCell>
                         <RatingBadge rating={f.customer_rating} />
                       </TableCell>
-                      <TableCell className="text-xs max-w-md">
-                        {f.internal_note ?? "—"}
-                      </TableCell>
+                      <TableCell className="text-xs max-w-md">{f.internal_note ?? "—"}</TableCell>
                       <TableCell>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setResolveTarget(f)}
-                        >
+                        <Button size="sm" variant="outline" onClick={() => setResolveTarget(f)}>
                           <XCircle className="w-4 h-4" /> Marquer réglé
                         </Button>
                       </TableCell>
@@ -552,9 +542,7 @@ function AdminExperiencePage() {
       <Dialog open={!!resolveTarget} onOpenChange={(o) => !o && setResolveTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
-              Marquer suivi réglé — {resolveTarget?.customer_name ?? ""}
-            </DialogTitle>
+            <DialogTitle>Marquer suivi réglé — {resolveTarget?.customer_name ?? ""}</DialogTitle>
           </DialogHeader>
           <div className="space-y-2 text-sm">
             <p className="text-muted-foreground">

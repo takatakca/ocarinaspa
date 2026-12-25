@@ -21,7 +21,6 @@ export const quebecRegions: string[] = regionsRaw as string[];
 export const findMunicipalityBySlug = (slug: string): Municipality | undefined =>
   quebecMunicipalities.find((m) => m.slug === slug);
 
-
 /**
  * Search-indexed service markets. The full municipality directory stays usable for visitors,
  * but templated city/service pages outside this curated list are noindex to avoid scaled/doorway SEO.
@@ -59,14 +58,38 @@ export const SERVICE_TYPES = [
   { slug: "fermeture-spa", label: "Fermeture de spa", verb: "Fermeture", category: "spa" },
   { slug: "pieces-spa", label: "Pièces de spa", verb: "Pièces", category: "spa" },
   { slug: "hot-tub-repair", label: "Hot tub repair", verb: "Repair", category: "spa-en" },
-  { slug: "hot-tub-maintenance", label: "Hot tub maintenance", verb: "Maintenance", category: "spa-en" },
-  { slug: "ouverture-piscine", label: "Ouverture de piscine", verb: "Ouverture", category: "piscine" },
-  { slug: "fermeture-piscine", label: "Fermeture de piscine", verb: "Fermeture", category: "piscine" },
-  { slug: "nettoyage-piscine", label: "Nettoyage de piscine", verb: "Nettoyage", category: "piscine" },
-  { slug: "entretien-piscine", label: "Entretien de piscine", verb: "Entretien", category: "piscine" },
+  {
+    slug: "hot-tub-maintenance",
+    label: "Hot tub maintenance",
+    verb: "Maintenance",
+    category: "spa-en",
+  },
+  {
+    slug: "ouverture-piscine",
+    label: "Ouverture de piscine",
+    verb: "Ouverture",
+    category: "piscine",
+  },
+  {
+    slug: "fermeture-piscine",
+    label: "Fermeture de piscine",
+    verb: "Fermeture",
+    category: "piscine",
+  },
+  {
+    slug: "nettoyage-piscine",
+    label: "Nettoyage de piscine",
+    verb: "Nettoyage",
+    category: "piscine",
+  },
+  {
+    slug: "entretien-piscine",
+    label: "Entretien de piscine",
+    verb: "Entretien",
+    category: "piscine",
+  },
 ] as const;
 
 export type ServiceSlug = (typeof SERVICE_TYPES)[number]["slug"];
 
-export const findServiceBySlug = (slug: string) =>
-  SERVICE_TYPES.find((s) => s.slug === slug);
+export const findServiceBySlug = (slug: string) => SERVICE_TYPES.find((s) => s.slug === slug);

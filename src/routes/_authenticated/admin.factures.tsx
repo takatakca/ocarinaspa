@@ -9,10 +9,7 @@ import {
   type AdminInvoiceCreated,
   type AdminInvoiceRow,
 } from "@/lib/admin-invoices.functions";
-import {
-  markInteracReceived,
-  ensureSurveyLink,
-} from "@/lib/admin-experience.functions";
+import { markInteracReceived, ensureSurveyLink } from "@/lib/admin-experience.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -58,13 +55,7 @@ export const Route = createFileRoute("/_authenticated/admin/factures")({
 });
 
 type FilterStatus =
-  | "all"
-  | "open"
-  | "paid"
-  | "failed"
-  | "void"
-  | "pending_interac"
-  | "paid_interac";
+  "all" | "open" | "paid" | "failed" | "void" | "pending_interac" | "paid_interac";
 
 function money(cents: number, currency = "cad") {
   return new Intl.NumberFormat("fr-CA", {
@@ -259,8 +250,7 @@ function AdminInvoicesPage() {
 
   const filtered = rows.filter((r) => {
     if (filter === "all") return true;
-    if (filter === "failed")
-      return r.status === "uncollectible" || r.status === "failed";
+    if (filter === "failed") return r.status === "uncollectible" || r.status === "failed";
     if (filter === "paid_interac") return r.status === "paid" && r.payment_method === "interac";
     return r.status === filter;
   });
@@ -279,10 +269,14 @@ function AdminInvoicesPage() {
             <Link to="/admin/experience">Voir expérience client</Link>
           </Button>
           <Button asChild variant="secondary" size="sm">
-            <Link to="/admin/automation"><Workflow className="w-4 h-4" /> Assistant opérations</Link>
+            <Link to="/admin/automation">
+              <Workflow className="w-4 h-4" /> Assistant opérations
+            </Link>
           </Button>
           <Button asChild variant="secondary" size="sm">
-            <Link to="/admin/historique"><History className="w-4 h-4" /> Historique</Link>
+            <Link to="/admin/historique">
+              <History className="w-4 h-4" /> Historique
+            </Link>
           </Button>
           <Button asChild variant="secondary" size="sm">
             <Link to="/admin/qa">Test paiement facture</Link>
@@ -375,7 +369,8 @@ function AdminInvoicesPage() {
                 autoComplete="off"
               />
               <p className="mt-1 text-xs text-muted-foreground">
-                Le crédit doit appartenir au même courriel client. Il est réservé atomiquement puis marqué utilisé seulement après finalisation Stripe.
+                Le crédit doit appartenir au même courriel client. Il est réservé atomiquement puis
+                marqué utilisé seulement après finalisation Stripe.
               </p>
             </Field>
             <Field label="Notes internes / bas de facture">
@@ -407,7 +402,8 @@ function AdminInvoicesPage() {
             </div>
             {last.appliedCreditCode && (
               <div className="rounded-md border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">
-                Crédit appliqué : <strong>{last.appliedCreditCode}</strong> · -{money(last.appliedCreditCents ?? 0, last.currency)}
+                Crédit appliqué : <strong>{last.appliedCreditCode}</strong> · -
+                {money(last.appliedCreditCents ?? 0, last.currency)}
               </div>
             )}
             <div className="flex flex-wrap gap-2">
@@ -443,15 +439,7 @@ function AdminInvoicesPage() {
           <CardTitle>Toutes les factures ({rows.length})</CardTitle>
           <div className="flex flex-wrap gap-1">
             {(
-              [
-                "all",
-                "open",
-                "paid",
-                "pending_interac",
-                "paid_interac",
-                "failed",
-                "void",
-              ] as const
+              ["all", "open", "paid", "pending_interac", "paid_interac", "failed", "void"] as const
             ).map((s) => (
               <Button
                 key={s}
@@ -574,16 +562,14 @@ function AdminInvoicesPage() {
       <Dialog open={!!interacTarget} onOpenChange={(o) => !o && setInteracTarget(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>
-              Marquer Interac reçu — {interacTarget?.invoice_number ?? ""}
-            </DialogTitle>
+            <DialogTitle>Marquer Interac reçu — {interacTarget?.invoice_number ?? ""}</DialogTitle>
           </DialogHeader>
           <div className="space-y-2 text-sm">
             <p className="text-muted-foreground">
-              Confirme que le virement Interac a été reçu de {interacTarget?.customer_name ?? "ce client"}
-              {" "}
-              ({interacTarget && money(interacTarget.amount_cents, interacTarget.currency)}).
-              Un lien sondage sera généré automatiquement.
+              Confirme que le virement Interac a été reçu de{" "}
+              {interacTarget?.customer_name ?? "ce client"} (
+              {interacTarget && money(interacTarget.amount_cents, interacTarget.currency)}). Un lien
+              sondage sera généré automatiquement.
             </p>
             <label className="block">
               <span className="text-sm font-medium">Note interne (optionnel)</span>

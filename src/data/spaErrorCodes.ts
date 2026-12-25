@@ -11,7 +11,13 @@ export const SPA_ERROR_CODES: ErrorCode[] = [
     code: "FLO",
     title: "FLO — débit d'eau insuffisant",
     meaning: "Le capteur de débit ne détecte plus de circulation d'eau dans le spa.",
-    causes: ["Filtre bouché ou sale", "Pompe de circulation morte", "Vanne fermée", "Air dans la plomberie", "Capteur de débit (flow switch) défectueux"],
+    causes: [
+      "Filtre bouché ou sale",
+      "Pompe de circulation morte",
+      "Vanne fermée",
+      "Air dans la plomberie",
+      "Capteur de débit (flow switch) défectueux",
+    ],
     action: "Vérifier le filtre, purger l'air, puis appeler un technicien si le code persiste.",
   },
   {
@@ -25,8 +31,14 @@ export const SPA_ERROR_CODES: ErrorCode[] = [
     code: "OH",
     title: "OH — surchauffe du spa",
     meaning: "La température de l'eau dépasse 42 °C (108 °F). Le spa coupe par sécurité.",
-    causes: ["Pompe qui tourne trop longtemps", "Sonde de température défectueuse", "Filtre obstrué", "Couvercle laissé fermé en été"],
-    action: "Couper l'alimentation, retirer le couvercle, laisser refroidir. Si récurrent : sonde à remplacer.",
+    causes: [
+      "Pompe qui tourne trop longtemps",
+      "Sonde de température défectueuse",
+      "Filtre obstrué",
+      "Couvercle laissé fermé en été",
+    ],
+    action:
+      "Couper l'alimentation, retirer le couvercle, laisser refroidir. Si récurrent : sonde à remplacer.",
   },
   {
     code: "DR",
@@ -47,7 +59,8 @@ export const SPA_ERROR_CODES: ErrorCode[] = [
     title: "ICE — risque de gel",
     meaning: "La température approche du point de congélation. Mode protection activé.",
     causes: ["Spa non chauffé en hiver", "Panne électrique", "Chauffe-eau brûlé"],
-    action: "Réparation URGENTE en hiver pour éviter le gel de la plomberie. Service d'urgence 24/7.",
+    action:
+      "Réparation URGENTE en hiver pour éviter le gel de la plomberie. Service d'urgence 24/7.",
   },
   {
     code: "HL",

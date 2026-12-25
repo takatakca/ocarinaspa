@@ -12,13 +12,13 @@ export const Route = createFileRoute("/succursales")({
       { title: "Ocarina Spa Québec | Réparation de spa à Bécancour" },
       {
         name: "description",
-        content:
-          `Réparation de spa, vente de spas, pièces et service dans les zones desservies au Québec. Contactez Ocarina Spa au ${PUBLIC_PHONE.display}.`,
+        content: `Réparation de spa, vente de spas, pièces et service dans les zones desservies au Québec. Contactez Ocarina Spa au ${PUBLIC_PHONE.display}.`,
       },
       { property: "og:title", content: "Ocarina Spa Québec — Nous trouver" },
       {
         property: "og:description",
-        content: "Succursale de Bécancour. Réparation, vente et entretien de spas dans les zones desservies au Québec.",
+        content:
+          "Succursale de Bécancour. Réparation, vente et entretien de spas dans les zones desservies au Québec.",
       },
       { property: "og:url", content: PAGE_URL },
     ],

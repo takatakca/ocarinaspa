@@ -40,13 +40,24 @@ export const markInteracReceived = createServerFn({ method: "POST" })
     if (localErr || !local) throw new Error("Facture locale introuvable.");
 
     // Idempotent retry after the Interac payment has already been confirmed.
-    if ((local as any).status === "paid" && (local as any).payment_method === "interac" && (local as any).interac_received_at) {
-      return { ok: true, receivedAt: (local as any).interac_received_at as string, stripeStatus: "paid" };
+    if (
+      (local as any).status === "paid" &&
+      (local as any).payment_method === "interac" &&
+      (local as any).interac_received_at
+    ) {
+      return {
+        ok: true,
+        receivedAt: (local as any).interac_received_at as string,
+        stripeStatus: "paid",
+      };
     }
 
     // Selecting Interac is not the same as receiving it. Only a pending Interac invoice can be
     // manually confirmed; this prevents accidentally relabelling an actual card payment.
-    if ((local as any).status !== "pending_interac" || (local as any).payment_method !== "interac") {
+    if (
+      (local as any).status !== "pending_interac" ||
+      (local as any).payment_method !== "interac"
+    ) {
       throw new Error("Cette facture n'est pas en attente d'un virement Interac.");
     }
 
@@ -57,10 +68,14 @@ export const markInteracReceived = createServerFn({ method: "POST" })
     if (invoice.status === "paid") {
       // Stripe already considers it paid before an admin Interac confirmation. Treat Stripe as
       // canonical and refuse to overwrite the payment method; the reconciler will mark it Stripe.
-      throw new Error("Stripe indique déjà cette facture comme payée. Vérifiez le paiement avant de confirmer Interac.");
+      throw new Error(
+        "Stripe indique déjà cette facture comme payée. Vérifiez le paiement avant de confirmer Interac.",
+      );
     }
     if (invoice.status !== "open") {
-      throw new Error(`La facture Stripe n'est pas payable (statut: ${invoice.status ?? "inconnu"}).`);
+      throw new Error(
+        `La facture Stripe n'est pas payable (statut: ${invoice.status ?? "inconnu"}).`,
+      );
     }
 
     // Record the external Interac payment in Stripe as paid out of band. This closes the invoice
@@ -112,7 +127,9 @@ export const ensureSurveyLink = createServerFn({ method: "POST" })
     const stripe = getStripe();
     const stripeInvoice = await stripe.invoices.retrieve(data.invoiceId, { expand: ["customer"] });
     if (stripeInvoice.status !== "paid") {
-      throw new Error("Le sondage post-paiement est disponible seulement après confirmation du paiement.");
+      throw new Error(
+        "Le sondage post-paiement est disponible seulement après confirmation du paiement.",
+      );
     }
 
     const { data: inv, error } = await supabaseAdmin
@@ -129,7 +146,14 @@ export const ensureSurveyLink = createServerFn({ method: "POST" })
       .maybeSingle();
     if (existing && (existing as any).token) {
       const { appendBusinessEvent } = await import("./business-events.server");
-      await appendBusinessEvent({ entityType: "invoice", entityId: data.invoiceId, eventType: "survey.link_requested", actorType: "admin", actorId: context.userId, payload: { reused: true } });
+      await appendBusinessEvent({
+        entityType: "invoice",
+        entityId: data.invoiceId,
+        eventType: "survey.link_requested",
+        actorType: "admin",
+        actorId: context.userId,
+        payload: { reused: true },
+      });
       return { ok: true, token: (existing as any).token as string };
     }
 
@@ -152,7 +176,14 @@ export const ensureSurveyLink = createServerFn({ method: "POST" })
       throw new Error(insErr.message);
     }
     const { appendBusinessEvent } = await import("./business-events.server");
-    await appendBusinessEvent({ entityType: "invoice", entityId: data.invoiceId, eventType: "survey.link_created", actorType: "admin", actorId: context.userId, payload: {} });
+    await appendBusinessEvent({
+      entityType: "invoice",
+      entityId: data.invoiceId,
+      eventType: "survey.link_created",
+      actorType: "admin",
+      actorId: context.userId,
+      payload: {},
+    });
     return { ok: true, token };
   });
 
@@ -240,7 +271,14 @@ export const setCreditStatus = createServerFn({ method: "POST" })
       .eq("id", data.id);
     if (error) throw new Error(error.message);
     const { appendBusinessEvent } = await import("./business-events.server");
-    await appendBusinessEvent({ entityType: "customer_credit", entityId: data.id, eventType: `credit.${data.status}`, actorType: "admin", actorId: context.userId, payload: {} });
+    await appendBusinessEvent({
+      entityType: "customer_credit",
+      entityId: data.id,
+      eventType: `credit.${data.status}`,
+      actorType: "admin",
+      actorId: context.userId,
+      payload: {},
+    });
     return { ok: true };
   });
 
@@ -295,7 +333,14 @@ export const setServiceQuestionStatus = createServerFn({ method: "POST" })
       .eq("id", data.id);
     if (error) throw new Error(error.message);
     const { appendBusinessEvent } = await import("./business-events.server");
-    await appendBusinessEvent({ entityType: "service_question", entityId: data.id, eventType: `service_question.${data.status}`, actorType: "admin", actorId: context.userId, payload: { hasInternalNote: data.internalNote != null } });
+    await appendBusinessEvent({
+      entityType: "service_question",
+      entityId: data.id,
+      eventType: `service_question.${data.status}`,
+      actorType: "admin",
+      actorId: context.userId,
+      payload: { hasInternalNote: data.internalNote != null },
+    });
     return { ok: true };
   });
 
@@ -344,6 +389,13 @@ export const resolveFollowup = createServerFn({ method: "POST" })
       .eq("stripe_invoice_id", data.invoiceId);
     if (error) throw new Error(error.message);
     const { appendBusinessEvent } = await import("./business-events.server");
-    await appendBusinessEvent({ entityType: "invoice", entityId: data.invoiceId, eventType: "customer_followup.resolved", actorType: "admin", actorId: context.userId, payload: { note: data.note ?? null } });
+    await appendBusinessEvent({
+      entityType: "invoice",
+      entityId: data.invoiceId,
+      eventType: "customer_followup.resolved",
+      actorType: "admin",
+      actorId: context.userId,
+      payload: { note: data.note ?? null },
+    });
     return { ok: true };
   });

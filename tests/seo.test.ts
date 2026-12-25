@@ -1,6 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { cityServiceHead } from "@/components/CityServicePage";
-import { SERVICE_TYPES, quebecMunicipalities, findMunicipalityBySlug } from "@/data/quebecMunicipalities";
+import {
+  SERVICE_TYPES,
+  quebecMunicipalities,
+  findMunicipalityBySlug,
+} from "@/data/quebecMunicipalities";
 import { SITE } from "@/lib/seo";
 
 const SAMPLE_FR_CITIES = ["montreal", "quebec", "laval", "becancour", "trois-rivieres"];
@@ -12,9 +16,7 @@ const findLink = (links: any[], rel: string, hreflang?: string) =>
   links.find((l) => l.rel === rel && (hreflang ? l.hreflang === hreflang : !l.hreflang));
 
 const parseJsonLd = (scripts: any[]) =>
-  scripts
-    .filter((s) => s.type === "application/ld+json")
-    .map((s) => JSON.parse(s.children));
+  scripts.filter((s) => s.type === "application/ld+json").map((s) => JSON.parse(s.children));
 
 describe("SEO – sample FR city service pages", () => {
   for (const villeSlug of SAMPLE_FR_CITIES) {

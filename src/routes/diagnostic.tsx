@@ -1,7 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
-import { Phone, Wrench, AlertTriangle, CheckCircle2, Loader2, Calendar, ShieldCheck } from "lucide-react";
+import {
+  Phone,
+  Wrench,
+  AlertTriangle,
+  CheckCircle2,
+  Loader2,
+  Calendar,
+  ShieldCheck,
+} from "lucide-react";
 import { Layout } from "@/components/Layout";
 import { SITE, altLinks, breadcrumbSchema } from "@/lib/seo";
 import { submitDiagnosticLead, type DiagnosticResult } from "@/lib/diagnostic.functions";
@@ -113,10 +121,14 @@ function DiagnosticPage() {
             Pré-diagnostic de spa Ocarina Spa
           </h1>
           <p className="mt-4 text-lg text-muted-foreground">
-            Décrivez votre problème de spa. Notre système prépare un pré-diagnostic technique pour orienter le suivi, puis un
-            technicien Ocarina Spa peut vous rappeler pour planifier une visite. Pour une urgence,
-            appelle directement le{" "}
-            <a href={`tel:${SITE.phoneTel}`} onClick={trackPhoneCall} className="text-brand font-semibold">
+            Décrivez votre problème de spa. Notre système prépare un pré-diagnostic technique pour
+            orienter le suivi, puis un technicien Ocarina Spa peut vous rappeler pour planifier une
+            visite. Pour une urgence, appelle directement le{" "}
+            <a
+              href={`tel:${SITE.phoneTel}`}
+              onClick={trackPhoneCall}
+              className="text-brand font-semibold"
+            >
               {SITE.phone}
             </a>
             .
@@ -166,9 +178,7 @@ function DiagnosticPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1.5">
-                Courriel *
-              </label>
+              <label className="block text-sm font-medium text-foreground mb-1.5">Courriel *</label>
               <input
                 name="email"
                 type="email"
@@ -179,9 +189,7 @@ function DiagnosticPage() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-foreground mb-1.5">
-                Ville *
-              </label>
+              <label className="block text-sm font-medium text-foreground mb-1.5">Ville *</label>
               <input
                 name="city"
                 required
@@ -413,8 +421,8 @@ function DiagnosticPage() {
                   </p>
                   {result.recommendCall && (
                     <p className="mt-2 text-sm">
-                      Une intervention technique est recommandée. Appelez Ocarina Spa pour
-                      planifier une visite.
+                      Une intervention technique est recommandée. Appelez Ocarina Spa pour planifier
+                      une visite.
                     </p>
                   )}
                 </div>

@@ -40,11 +40,14 @@ export const localBusinessSchema = (extra?: { areaName?: string; image?: string 
   areaServed: extra?.areaName
     ? { "@type": "City", name: extra.areaName }
     : { "@type": "AdministrativeArea", name: "Québec, Canada" },
-  openingHoursSpecification: [{
-    "@type": "OpeningHoursSpecification",
-    dayOfWeek: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"],
-    opens: "00:00", closes: "23:59",
-  }],
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      opens: "00:00",
+      closes: "23:59",
+    },
+  ],
 });
 
 export const serviceSchema = (service: string, city: string) => ({
