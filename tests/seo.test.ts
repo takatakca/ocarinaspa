@@ -12,10 +12,11 @@ const SAMPLE_EN_CITIES = ["montreal", "quebec", "laval"];
 const FR_SERVICES = SERVICE_TYPES.filter((s) => s.category !== "spa-en").map((s) => s.slug);
 const EN_SERVICES = SERVICE_TYPES.filter((s) => s.category === "spa-en").map((s) => s.slug);
 
-const findLink = (links: any[], rel: string, hreflang?: string) =>
+type Tag = Record<string, string | undefined>;
+const findLink = (links: Tag[], rel: string, hreflang?: string) =>
   links.find((l) => l.rel === rel && (hreflang ? l.hreflang === hreflang : !l.hreflang));
 
-const parseJsonLd = (scripts: any[]) =>
+const parseJsonLd = (scripts: Tag[]) =>
   scripts.filter((s) => s.type === "application/ld+json").map((s) => JSON.parse(s.children));
 
 describe("SEO – sample FR city service pages", () => {
@@ -25,7 +26,10 @@ describe("SEO – sample FR city service pages", () => {
         const muni = findMunicipalityBySlug(villeSlug);
         expect(muni, `municipality ${villeSlug} must exist`).toBeTruthy();
 
-        const head = cityServiceHead(serviceSlug as any, villeSlug);
+        const head = cityServiceHead(
+          serviceSlug as Parameters<typeof cityServiceHead>[0],
+          villeSlug,
+        );
         const url = `${SITE.domain}/${serviceSlug}/${villeSlug}`;
 
         // canonical
@@ -53,7 +57,7 @@ describe("SEO – sample FR city service pages", () => {
         }
 
         // title contains city name
-        const title = (head.meta as any[]).find((m) => "title" in m)?.title;
+        const title = (head.meta as Tag[]).find((m) => "title" in m)?.title;
         expect(title).toContain(muni!.name);
       });
     }
@@ -64,7 +68,10 @@ describe("SEO – sample EN city service pages", () => {
   for (const villeSlug of SAMPLE_EN_CITIES) {
     for (const serviceSlug of EN_SERVICES) {
       it(`${serviceSlug}/${villeSlug} EN canonical + FR alternate`, () => {
-        const head = cityServiceHead(serviceSlug as any, villeSlug);
+        const head = cityServiceHead(
+          serviceSlug as Parameters<typeof cityServiceHead>[0],
+          villeSlug,
+        );
         const url = `${SITE.domain}/${serviceSlug}/${villeSlug}`;
         expect(findLink(head.links!, "canonical")?.href).toBe(url);
         expect(findLink(head.links!, "alternate", "en-CA")?.href).toBe(url);
@@ -104,8 +111,8 @@ describe("SEO – sitemap coverage", () => {
 
 describe("SEO – unknown slugs return 404 head", () => {
   it("invalid city slug yields not-found title", () => {
-    const head = cityServiceHead("reparation-spa" as any, "ville-inexistante-zzz");
-    const title = (head.meta as any[]).find((m) => "title" in m)?.title;
+    const head = cityServiceHead("reparation-spa", "ville-inexistante-zzz");
+    const title = (head.meta as Tag[]).find((m) => "title" in m)?.title;
     expect(title).toMatch(/non trouvé/i);
   });
 });

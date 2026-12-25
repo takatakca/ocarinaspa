@@ -33,7 +33,7 @@ export type EventName =
  * Google Ads conversion labels are public identifiers, but they are account-specific.
  * Never invent them. GA4 named events keep working when a label is absent.
  */
-const env = (import.meta as any).env ?? {};
+const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
 const adsLabel = (key: string) => String(env[key] ?? "").trim();
 export const AW_LABELS: Record<EventName, string> = {
   phone_call: adsLabel("VITE_AW_LABEL_PHONE_CALL"),
@@ -89,14 +89,14 @@ const EVENT_LABELS: Record<EventName, string> = {
 
 declare global {
   interface Window {
-    gtag?: (...args: any[]) => void;
-    dataLayer?: any[];
+    gtag?: (...args: unknown[]) => void;
+    dataLayer?: unknown[];
     __ocarinaFiredEvents?: Set<string>;
     __ocarinaGoogleTagsConfigured?: { analytics: boolean; marketing: boolean };
   }
 }
 
-function rawGtag(...args: any[]) {
+function rawGtag(...args: unknown[]) {
   if (typeof window !== "undefined" && window.gtag) window.gtag(...args);
 }
 
@@ -163,11 +163,14 @@ export function initializeGoogleTagsForConsent(
   };
 }
 
-export function gtag(...args: any[]) {
+export function gtag(...args: unknown[]) {
   rawGtag(...args);
 }
 
-function trackEvent(name: EventName, opts?: { dedupeKey?: string; params?: Record<string, any> }) {
+function trackEvent(
+  name: EventName,
+  opts?: { dedupeKey?: string; params?: Record<string, unknown> },
+) {
   if (typeof window === "undefined") return;
   const consent = readPrivacyConsent();
   if (!consent || (!consent.analytics && !consent.marketing)) return;

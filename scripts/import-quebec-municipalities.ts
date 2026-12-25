@@ -94,7 +94,17 @@ async function main() {
     fetch(ARR_URL).then((r) => r.text()),
   ]);
 
-  const out: any[] = [];
+  const out: {
+    code: string;
+    name: string;
+    slug: string;
+    type: string;
+    region: string;
+    mrc: string | null;
+    population: number | null;
+    kind: string;
+    [extra: string]: unknown;
+  }[] = [];
   for (const r of parseCSV(munTxt)) {
     if (!r.munnom) continue;
     const [region] = parseParen(r.regadm || "");

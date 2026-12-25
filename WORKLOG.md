@@ -1,5 +1,7 @@
 # Work log
 
+- 2026-12-25 | Claude (KLEAN lane B) | claude/ocarina-lint-zero-20261225 → PR | done | ESLint 337 → 0 errors (formatting, route hook components, real types instead of `any`); 89/89 tests, tsc, build:node, prelive PASS | merge; deploy only once server 209.145.49.63 is healthy, then verify LIVE revision
+
 - 2026-12-13 02:15 EST | Taktak (Claude) | taktak/blocages-ocarina-20261212 → PR #16 (not merged) | checkpoint: no change | main 1cbb4e9 unchanged; PR #16 open; scheduled live monitor success; no decision from Matt on Ocarina/MIMT in GitHub, Drive or email | Matt: MIMT decision; Coolify access, SMTP settings, production proofs
 
 - 2026-12-12 14:20 EST | Taktak (Claude) | taktak/blocages-ocarina-20261212 → docs PR (not merged) | done: re-check | No answer from Matt since 2026-12-10 10:47 (MIMT approach/text, production proofs). PR #10 closed, superseded by PR #15 (merged by another session). main re-verified: 89/89 tests, tsc, build:node, verify-built-release PASS; live monitor 10/10. docs/BLOCAGES.md brought onto main via this PR | Matt: MIMT approach yes/no, Coolify SMTP + DB access, production proofs; publishing PR #15 needs Coolify access

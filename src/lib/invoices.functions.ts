@@ -57,7 +57,8 @@ export const findInvoice = createServerFn({ method: "POST" })
         : null;
     const paymentClientSecret =
       invoice.status === "open"
-        ? (((invoice as any).confirmation_secret?.client_secret as string | undefined) ?? null)
+        ? ((invoice as { confirmation_secret?: { client_secret?: string } }).confirmation_secret
+            ?.client_secret ?? null)
         : null;
     // Publishable keys are designed for browser use; the secret key remains server-only.
     const { stripeModesMatch } = await import("./stripe.server");

@@ -8,8 +8,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+import type { TablesUpdate } from "@/integrations/supabase/types";
 
-async function assertAdmin(context: { supabase: any; userId: string }) {
+async function assertAdmin(context: { supabase: SupabaseClient<Database>; userId: string }) {
   const { data, error } = await context.supabase.rpc("has_role", {
     _user_id: context.userId,
     _role: "admin",
@@ -41,23 +44,20 @@ export const markInteracReceived = createServerFn({ method: "POST" })
 
     // Idempotent retry after the Interac payment has already been confirmed.
     if (
-      (local as any).status === "paid" &&
-      (local as any).payment_method === "interac" &&
-      (local as any).interac_received_at
+      local.status === "paid" &&
+      local.payment_method === "interac" &&
+      local.interac_received_at
     ) {
       return {
         ok: true,
-        receivedAt: (local as any).interac_received_at as string,
+        receivedAt: local.interac_received_at as string,
         stripeStatus: "paid",
       };
     }
 
     // Selecting Interac is not the same as receiving it. Only a pending Interac invoice can be
     // manually confirmed; this prevents accidentally relabelling an actual card payment.
-    if (
-      (local as any).status !== "pending_interac" ||
-      (local as any).payment_method !== "interac"
-    ) {
+    if (local.status !== "pending_interac" || local.payment_method !== "interac") {
       throw new Error("Cette facture n'est pas en attente d'un virement Interac.");
     }
 
@@ -97,7 +97,7 @@ export const markInteracReceived = createServerFn({ method: "POST" })
         internal_note: data.note ?? null,
         hosted_invoice_url: paidInvoice.hosted_invoice_url ?? null,
         invoice_pdf: paidInvoice.invoice_pdf ?? null,
-      } as any)
+      })
       .eq("stripe_invoice_id", data.invoiceId)
       .in("status", ["pending_interac", "paid"]);
     if (error) throw new Error(error.message);
@@ -140,11 +140,11 @@ export const ensureSurveyLink = createServerFn({ method: "POST" })
     if (error || !inv) throw new Error("Invoice not found");
 
     const { data: existing } = await supabaseAdmin
-      .from("customer_surveys" as any)
+      .from("customer_surveys")
       .select("token")
       .eq("stripe_invoice_id", data.invoiceId)
       .maybeSingle();
-    if (existing && (existing as any).token) {
+    if (existing && existing.token) {
       const { appendBusinessEvent } = await import("./business-events.server");
       await appendBusinessEvent({
         entityType: "invoice",
@@ -154,25 +154,25 @@ export const ensureSurveyLink = createServerFn({ method: "POST" })
         actorId: context.userId,
         payload: { reused: true },
       });
-      return { ok: true, token: (existing as any).token as string };
+      return { ok: true, token: existing.token as string };
     }
 
     const token = `${crypto.randomUUID().replace(/-/g, "")}${crypto.randomUUID().replace(/-/g, "")}`;
-    const { error: insErr } = await supabaseAdmin.from("customer_surveys" as any).insert({
-      invoice_number: (inv as any).invoice_number,
-      stripe_invoice_id: (inv as any).stripe_invoice_id,
-      customer_name: (inv as any).customer_name,
-      customer_email: (inv as any).customer_email,
-      customer_phone: (inv as any).customer_phone,
+    const { error: insErr } = await supabaseAdmin.from("customer_surveys").insert({
+      invoice_number: inv.invoice_number,
+      stripe_invoice_id: inv.stripe_invoice_id,
+      customer_name: inv.customer_name,
+      customer_email: inv.customer_email,
+      customer_phone: inv.customer_phone,
       token,
-    } as any);
+    });
     if (insErr) {
       const { data: concurrent } = await supabaseAdmin
-        .from("customer_surveys" as any)
+        .from("customer_surveys")
         .select("token")
         .eq("stripe_invoice_id", data.invoiceId)
         .maybeSingle();
-      if (concurrent) return { ok: true, token: (concurrent as any).token as string };
+      if (concurrent) return { ok: true, token: concurrent.token as string };
       throw new Error(insErr.message);
     }
     const { appendBusinessEvent } = await import("./business-events.server");
@@ -263,11 +263,11 @@ export const setCreditStatus = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const patch: Record<string, any> = { status: data.status };
+    const patch: TablesUpdate<"customer_credits"> = { status: data.status };
     if (data.status === "used") patch.used_at = new Date().toISOString();
     const { error } = await context.supabase
       .from("customer_credits")
-      .update(patch as any)
+      .update(patch)
       .eq("id", data.id);
     if (error) throw new Error(error.message);
     const { appendBusinessEvent } = await import("./business-events.server");
@@ -324,12 +324,12 @@ export const setServiceQuestionStatus = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const patch: Record<string, any> = { status: data.status };
+    const patch: TablesUpdate<"service_questions"> = { status: data.status };
     if (data.status === "answered") patch.answered_at = new Date().toISOString();
     if (data.internalNote != null) patch.internal_note = data.internalNote;
     const { error } = await context.supabase
       .from("service_questions")
-      .update(patch as any)
+      .update(patch)
       .eq("id", data.id);
     if (error) throw new Error(error.message);
     const { appendBusinessEvent } = await import("./business-events.server");
@@ -381,11 +381,11 @@ export const resolveFollowup = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const patch: Record<string, any> = { needs_followup: false };
+    const patch: TablesUpdate<"stripe_invoices"> = { needs_followup: false };
     if (data.note) patch.internal_note = data.note;
     const { error } = await context.supabase
       .from("stripe_invoices")
-      .update(patch as any)
+      .update(patch)
       .eq("stripe_invoice_id", data.invoiceId);
     if (error) throw new Error(error.message);
     const { appendBusinessEvent } = await import("./business-events.server");

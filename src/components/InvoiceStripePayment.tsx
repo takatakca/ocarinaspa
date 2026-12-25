@@ -3,9 +3,22 @@ import { CreditCard, ExternalLink, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { trackInvoicePayClick } from "@/lib/gtag";
 
+type PaymentElement = {
+  mount(target: HTMLElement): void;
+  on(event: "ready", handler: () => void): void;
+  destroy?: () => void;
+};
+type StripeElements = {
+  create(type: "payment", options?: unknown): PaymentElement;
+};
+type StripeJs = {
+  elements(options: unknown): StripeElements;
+  confirmPayment(options: unknown): Promise<{ error?: { message?: string } }>;
+};
+
 declare global {
   interface Window {
-    Stripe?: (publishableKey: string) => any;
+    Stripe?: (publishableKey: string) => StripeJs;
   }
 }
 
@@ -53,9 +66,9 @@ export function InvoiceStripePayment({
   onBack: () => void;
 }) {
   const mountRef = useRef<HTMLDivElement>(null);
-  const stripeRef = useRef<any>(null);
-  const elementsRef = useRef<any>(null);
-  const paymentElementRef = useRef<any>(null);
+  const stripeRef = useRef<StripeJs | null>(null);
+  const elementsRef = useRef<StripeElements | null>(null);
+  const paymentElementRef = useRef<PaymentElement | null>(null);
   const [ready, setReady] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
