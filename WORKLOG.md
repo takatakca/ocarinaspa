@@ -1,5 +1,7 @@
 # Work log
 
+- 2026-12-26 | Claude (successeur, cloud) | claude/xss-qx66-20261226 → PR | PR, fusion si CI verte | correctif XSS TanStack Start GHSA-qx66-fv34-fjm8 | react-start 1.168.60 ; lint 0 erreur, tsc, 89/89, 2 builds OK ; déploiement manuel non fait
+
 - 2026-12-25 | Claude (KLEAN lane B) | claude/ocarina-lint-zero-20261225 → PR | done | ESLint 337 → 0 errors (formatting, route hook components, real types instead of `any`); 89/89 tests, tsc, build:node, prelive PASS | merge; deploy only once server 209.145.49.63 is healthy, then verify LIVE revision
 
 - 2026-12-13 02:15 EST | Taktak (Claude) | taktak/blocages-ocarina-20261212 → PR #16 (not merged) | checkpoint: no change | main 1cbb4e9 unchanged; PR #16 open; scheduled live monitor success; no decision from Matt on Ocarina/MIMT in GitHub, Drive or email | Matt: MIMT decision; Coolify access, SMTP settings, production proofs
