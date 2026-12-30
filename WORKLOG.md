@@ -1,5 +1,6 @@
 # Work log
 
+- 2026-12-29 | Claude (session de Matt) | claude/worklog-ocarinaspa-22-20261229, sans PR | done, non déployé | #22 à 0bc0d3f5 : prelive, tsc, 89/89, build, release locale OK, lint 0 erreur, audit 0. Live = page de transfert | publier l app (hébergement + oui visuel)
 - 2026-12-26 | Claude (lane Claude) | claude/deps-audit-20261226 → PR | done, non déployé | Dépendances : npm audit 10 → 0 (dont 2 critiques), zod 4. tsc, lint, tests, build Node et vérification de release verts en local. CI non lancée [skip ci] | déploiement par le propriétaire
 - 2026-12-26 | Claude (successeur, cloud) | claude/xss-qx66-20261226 → PR | PR, fusion si CI verte | correctif XSS TanStack Start GHSA-qx66-fv34-fjm8 | react-start 1.168.60 ; lint 0 erreur, tsc, 89/89, 2 builds OK ; déploiement manuel non fait
 
