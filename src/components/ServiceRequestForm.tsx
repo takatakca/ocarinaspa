@@ -1,26 +1,12 @@
-import { useState } from "react";
-import { z } from "zod";
+import { useEffect, useId, useRef, useState } from "react";
+import { invalidFields, requestSchema, type RequestField } from "@/lib/service-request-validation";
+import { requestMessages } from "@/lib/service-request-messages";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
 import { trackFormSubmit } from "@/lib/gtag";
 import { PUBLIC_PHONE } from "@/lib/public-phone";
 
 export type ServiceRequestLocale = "fr" | "en" | "es";
-
-const schema = z.object({
-  full_name: z.string().trim().min(2).max(100),
-  phone: z.string().trim().min(7).max(30),
-  email: z.string().trim().email().max(255),
-  city: z.string().trim().min(2).max(100),
-  postal_code: z.string().trim().max(10).optional().or(z.literal("")),
-  service_type: z.string().min(1),
-  spa_brand: z.string().trim().max(80).optional().or(z.literal("")),
-  spa_model: z.string().trim().max(80).optional().or(z.literal("")),
-  problem_description: z.string().trim().max(1500).optional().or(z.literal("")),
-  urgency: z.string().optional().or(z.literal("")),
-  preferred_date: z.string().optional().or(z.literal("")),
-  consent: z.literal("on"),
-});
 
 const SERVICES = [
   {
@@ -116,7 +102,7 @@ const COPY = {
     choose: "Choisir...",
     submit: "Envoyer ma demande",
     submitting: "Envoi en cours...",
-    validation: "Veuillez vérifier les champs obligatoires.",
+    validation: "Corrigez les champs indiqués avant d’envoyer votre demande.",
     success: "Demande envoyée ! Nous vous contactons rapidement.",
     error: `Une erreur est survenue. Appelez-nous au ${PUBLIC_PHONE.display}.`,
   },
@@ -153,7 +139,7 @@ const COPY = {
     choose: "Choose...",
     submit: "Send my request",
     submitting: "Sending...",
-    validation: "Please check the required fields.",
+    validation: "Correct the marked fields before sending your request.",
     success: "Request sent! We will contact you shortly.",
     error: `Something went wrong. Call us at ${PUBLIC_PHONE.display}.`,
   },
@@ -190,7 +176,7 @@ const COPY = {
     choose: "Elegir...",
     submit: "Enviar mi solicitud",
     submitting: "Enviando...",
-    validation: "Revise los campos obligatorios.",
+    validation: "Corrija los campos indicados antes de enviar su solicitud.",
     success: "¡Solicitud enviada! Nos comunicaremos con usted pronto.",
     error: `Ocurrió un error. Llámenos al ${PUBLIC_PHONE.display}.`,
   },
@@ -206,18 +192,60 @@ export function ServiceRequestForm({
   locale?: ServiceRequestLocale;
 }) {
   const [submitting, setSubmitting] = useState(false);
+  const [errors, setErrors] = useState<RequestField[]>([]);
+  const formId = useId();
+  const focusAfterSubmit = useRef<HTMLElement | null>(null);
   const c = COPY[locale];
+
+  // Wait for aria-describedby and its message to exist before moving focus.
+  useEffect(() => {
+    focusAfterSubmit.current?.focus();
+    focusAfterSubmit.current = null;
+  }, [errors]);
+
+  function field(name: RequestField) {
+    const id = formId + "-" + name;
+    const error = errors.includes(name)
+      ? { id: id + "-error", text: requestMessages[locale][name] }
+      : undefined;
+    return { name, id, error };
+  }
+
+  function onCorrection(event: React.FormEvent<HTMLFormElement>) {
+    const control = event.target;
+    if (
+      !(control instanceof HTMLInputElement) &&
+      !(control instanceof HTMLSelectElement) &&
+      !(control instanceof HTMLTextAreaElement)
+    )
+      return;
+    const name = errors.find((key) => key === control.name);
+    if (!name || !control.validity.valid) return;
+    const value = new FormData(event.currentTarget).get(name);
+    if (requestSchema.shape[name].safeParse(value).success) {
+      setErrors((current) => current.filter((key) => key !== name));
+    }
+  }
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (submitting) return;
     const form = e.currentTarget;
     const fd = new FormData(form);
     const data = Object.fromEntries(fd.entries());
-    const parsed = schema.safeParse(data);
-    if (!parsed.success) {
-      toast.error(c.validation);
+    const parsed = requestSchema.safeParse(data);
+    // Some native errors (e.g. a partially typed optional date) serialize as "".
+    const nativeErrors = Array.from(form.querySelectorAll<HTMLInputElement>(":invalid")).map(
+      (input) => input.name,
+    );
+    const invalid = invalidFields(parsed.success ? [] : parsed.error.issues, nativeErrors);
+    if (!parsed.success || invalid.length) {
+      const first = form.elements.namedItem(invalid[0]);
+      focusAfterSubmit.current = first instanceof HTMLElement ? first : null;
+      setErrors(invalid);
       return;
     }
+    setErrors([]);
     setSubmitting(true);
     const { consent: _c, ...rest } = parsed.data;
     const payload = {
@@ -244,9 +272,14 @@ export function ServiceRequestForm({
 
   const serviceOptions = SERVICES.map((item) => ({ value: item.value, label: item[locale] }));
   const urgencyOptions = URGENCY.map((item) => ({ value: item.value, label: item[locale] }));
+  const description = field("problem_description");
+  const consent = field("consent");
 
   return (
     <form
+      lang={locale}
+      noValidate
+      onChange={onCorrection}
       onSubmit={onSubmit}
       className="grid gap-4 bg-card p-6 md:p-8 rounded-xl border border-border shadow-sm"
     >
@@ -262,36 +295,53 @@ export function ServiceRequestForm({
           ))}
         </ol>
       </div>
+      {errors.length > 0 && (
+        <p role="alert" className="text-sm font-medium text-destructive">
+          {c.validation}
+        </p>
+      )}
       <div className="grid sm:grid-cols-2 gap-4">
-        <Field label={c.fullName} name="full_name" required />
-        <Field label={c.phone} name="phone" type="tel" required />
-        <Field label={c.email} name="email" type="email" required />
-        <Field label={c.city} name="city" defaultValue={defaultCity} required />
-        <Field label={c.postal} name="postal_code" />
+        <Field label={c.fullName} {...field("full_name")} autoComplete="name" required />
+        <Field label={c.phone} {...field("phone")} type="tel" autoComplete="tel" required />
+        <Field label={c.email} {...field("email")} type="email" autoComplete="email" required />
+        <Field label={c.city} {...field("city")} defaultValue={defaultCity} required />
+        <Field label={c.postal} {...field("postal_code")} autoComplete="postal-code" />
         <Select
           label={c.service}
-          name="service_type"
+          {...field("service_type")}
           defaultValue={defaultService}
           required
           options={serviceOptions}
           choose={c.choose}
         />
-        <Field label={c.brand} name="spa_brand" />
-        <Field label={c.model} name="spa_model" />
-        <Select label={c.urgency} name="urgency" options={urgencyOptions} choose={c.choose} />
-        <Field label={c.preferredDate} name="preferred_date" type="date" />
+        <Field label={c.brand} {...field("spa_brand")} />
+        <Field label={c.model} {...field("spa_model")} />
+        <Select label={c.urgency} {...field("urgency")} options={urgencyOptions} choose={c.choose} />
+        <Field label={c.preferredDate} {...field("preferred_date")} type="date" />
       </div>
       <label className="grid gap-1.5">
         <span className="text-sm font-medium text-foreground">{c.description}</span>
         <textarea
-          name="problem_description"
+          id={description.id}
+          name={description.name}
+          aria-invalid={description.error ? true : undefined}
+          aria-describedby={description.error?.id}
           rows={4}
           maxLength={1500}
           className="border border-input bg-background rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
         />
       </label>
+      <FieldError error={description.error} />
       <label className="flex items-start gap-2 text-sm text-muted-foreground">
-        <input type="checkbox" name="consent" required className="mt-1 accent-[var(--brand)]" />
+        <input
+          type="checkbox"
+          id={consent.id}
+          name={consent.name}
+          required
+          aria-invalid={consent.error ? true : undefined}
+          aria-describedby={consent.error?.id}
+          className="mt-1 accent-[var(--brand)]"
+        />
         <span>
           {c.consent}{" "}
           <a href="/confidentialite" className="text-brand underline">
@@ -300,6 +350,7 @@ export function ServiceRequestForm({
           .
         </span>
       </label>
+      <FieldError error={consent.error} />
       <button
         type="submit"
         disabled={submitting}
@@ -312,23 +363,42 @@ export function ServiceRequestForm({
   );
 }
 
+type ErrorInfo = { id: string; text: string };
+
+function FieldError({ error }: { error?: ErrorInfo }) {
+  if (!error) return null;
+  return (
+    <span id={error.id} className="text-sm font-medium text-destructive">
+      {error.text}
+    </span>
+  );
+}
+
 function Field({
   label,
+  error,
   ...props
-}: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+}: { label: string; error?: ErrorInfo } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label className="grid gap-1.5">
-      <span className="text-sm font-medium text-foreground">{label}</span>
+    <div className="grid content-start gap-1.5">
+      <label htmlFor={props.id} className="text-sm font-medium text-foreground">
+        {label}
+      </label>
       <input
         {...props}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error?.id}
         className="border border-input bg-background rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
       />
-    </label>
+      <FieldError error={error} />
+    </div>
   );
 }
 
 function Select({
   label,
+  id,
+  error,
   name,
   options,
   defaultValue,
@@ -336,6 +406,8 @@ function Select({
   choose,
 }: {
   label: string;
+  id: string;
+  error?: ErrorInfo;
   name: string;
   options: { value: string; label: string }[];
   defaultValue?: string;
@@ -343,10 +415,15 @@ function Select({
   choose: string;
 }) {
   return (
-    <label className="grid gap-1.5">
-      <span className="text-sm font-medium text-foreground">{label}</span>
+    <div className="grid content-start gap-1.5">
+      <label htmlFor={id} className="text-sm font-medium text-foreground">
+        {label}
+      </label>
       <select
+        id={id}
         name={name}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error?.id}
         defaultValue={defaultValue ?? ""}
         required={required}
         className="border border-input bg-background rounded-md px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand"
@@ -358,6 +435,7 @@ function Select({
           </option>
         ))}
       </select>
-    </label>
+      <FieldError error={error} />
+    </div>
   );
 }
