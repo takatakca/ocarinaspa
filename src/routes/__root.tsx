@@ -1,4 +1,12 @@
-import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import {
+  Outlet,
+  Link,
+  createRootRoute,
+  HeadContent,
+  Scripts,
+  useRouterState,
+} from "@tanstack/react-router";
+import { pageLanguage } from "@/lib/page-language";
 import { Toaster } from "@/components/ui/sonner";
 import { PrivacyConsentBanner } from "@/components/PrivacyConsentBanner";
 import { SITE } from "@/site.config";
@@ -80,8 +88,9 @@ export const Route = createRootRoute({
 });
 
 function RootShell({ children }: { children: React.ReactNode }) {
+  const language = useRouterState({ select: (state) => pageLanguage(state.location.pathname) });
   return (
-    <html lang="fr-CA">
+    <html lang={language}>
       <head>
         <HeadContent />
       </head>

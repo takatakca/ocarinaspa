@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Phone, Menu, X, CreditCard, Languages, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { SITE } from "@/lib/seo";
+import { pageLanguage } from "@/lib/page-language";
 import { trackPhoneCall } from "@/lib/gtag";
 import logo from "@/assets/ocarina-logo.png";
 
@@ -16,12 +17,15 @@ const nav = [
 export function Header() {
   const [open, setOpen] = useState(false);
   const [languagesOpen, setLanguagesOpen] = useState(false);
-  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const language = useRouterState({ select: (s) => pageLanguage(s.location.pathname) });
   const currentLanguage =
-    pathname === "/en" ? "EN · overview" : pathname === "/es" ? "ES · resumen" : "FR";
+    language === "en-CA" ? "EN · overview" : language === "es" ? "ES · resumen" : "FR";
 
   return (
-    <header className="sticky top-0 z-40 bg-background/95 backdrop-blur border-b border-border">
+    <header
+      lang="fr-CA"
+      className="sticky top-0 z-40 bg-background/95 backdrop-blur border-b border-border"
+    >
       <div className="container mx-auto px-4 h-20 flex items-center justify-between gap-4">
         <Link to="/" className="flex items-center gap-3">
           <img src={logo} alt="Ocarina Spa" className="h-12 w-auto" />
@@ -56,7 +60,7 @@ export function Header() {
               onClick={() => setLanguagesOpen((v) => !v)}
               className="inline-flex items-center gap-1.5 rounded-md border border-border px-3 py-2 text-sm font-semibold hover:bg-surface"
             >
-              <Languages className="h-4 w-4" /> {currentLanguage}{" "}
+              <Languages className="h-4 w-4" /> <span lang={language}>{currentLanguage}</span>{" "}
               <ChevronDown className="h-3.5 w-3.5" />
             </button>
             {languagesOpen && (
@@ -66,6 +70,8 @@ export function Header() {
               >
                 <Link
                   to="/"
+                  lang="fr-CA"
+                  hrefLang="fr-CA"
                   onClick={() => setLanguagesOpen(false)}
                   className="block px-4 py-2.5 text-sm hover:bg-surface"
                 >
@@ -73,6 +79,8 @@ export function Header() {
                 </Link>
                 <Link
                   to="/en"
+                  lang="en-CA"
+                  hrefLang="en-CA"
                   onClick={() => setLanguagesOpen(false)}
                   className="block px-4 py-2.5 text-sm hover:bg-surface"
                 >
@@ -80,6 +88,8 @@ export function Header() {
                 </Link>
                 <Link
                   to="/es"
+                  lang="es"
+                  hrefLang="es"
                   onClick={() => setLanguagesOpen(false)}
                   className="block px-4 py-2.5 text-sm hover:bg-surface"
                 >
@@ -139,6 +149,9 @@ export function Header() {
               <div className="grid grid-cols-3 gap-2">
                 <Link
                   to="/"
+                  lang="fr-CA"
+                  hrefLang="fr-CA"
+                  aria-label="Français"
                   onClick={() => setOpen(false)}
                   className="rounded border border-border px-2 py-2 text-center text-sm hover:bg-surface"
                 >
@@ -146,6 +159,9 @@ export function Header() {
                 </Link>
                 <Link
                   to="/en"
+                  lang="en-CA"
+                  hrefLang="en-CA"
+                  aria-label="English overview"
                   onClick={() => setOpen(false)}
                   className="rounded border border-border px-2 py-2 text-center text-sm hover:bg-surface"
                 >
@@ -153,6 +169,9 @@ export function Header() {
                 </Link>
                 <Link
                   to="/es"
+                  lang="es"
+                  hrefLang="es"
+                  aria-label="Español (resumen)"
                   onClick={() => setOpen(false)}
                   className="rounded border border-border px-2 py-2 text-center text-sm hover:bg-surface"
                 >

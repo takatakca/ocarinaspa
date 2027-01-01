@@ -41,6 +41,7 @@ export function PrivacyConsentBanner() {
 
   return (
     <aside
+      lang="fr-CA"
       className="fixed inset-x-0 bottom-0 z-[100] border-t border-border bg-background/98 shadow-2xl backdrop-blur"
       aria-label="Préférences de confidentialité"
     >

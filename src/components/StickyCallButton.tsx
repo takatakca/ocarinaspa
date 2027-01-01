@@ -5,7 +5,10 @@ import { trackPhoneCall } from "@/lib/gtag";
 
 export function StickyCallButton() {
   return (
-    <div className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-card/95 backdrop-blur border-t border-border px-3 py-2 flex gap-2 shadow-2xl">
+    <div
+      lang="fr-CA"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-50 bg-card/95 backdrop-blur border-t border-border px-3 py-2 flex gap-2 shadow-2xl"
+    >
       <a
         href={`tel:${SITE.phoneTel}`}
         onClick={trackPhoneCall}

@@ -1,5 +1,7 @@
 # Work log
 
+- 2027-01-01 | Codex 57244799 | codex/ocarina-22-language-57244799 → PR #25 | PR #25 | Langue de lecture des aperçus /en et /es (#22) | Taktak, vérifier le chargement direct, la navigation et les blocs français. HOLD #23 intact.
+
 - 2026-12-26 | Claude (lane Claude) | claude/deps-audit-20261226 → PR | done, non déployé | Dépendances : npm audit 10 → 0 (dont 2 critiques), zod 4. tsc, lint, tests, build Node et vérification de release verts en local. CI non lancée [skip ci] | déploiement par le propriétaire
 - 2026-12-26 | Claude (successeur, cloud) | claude/xss-qx66-20261226 → PR | PR, fusion si CI verte | correctif XSS TanStack Start GHSA-qx66-fv34-fjm8 | react-start 1.168.60 ; lint 0 erreur, tsc, 89/89, 2 builds OK ; déploiement manuel non fait
 
