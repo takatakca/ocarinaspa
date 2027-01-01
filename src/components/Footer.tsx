@@ -7,7 +7,7 @@ import logo from "@/assets/ocarina-logo.png";
 
 export function Footer() {
   return (
-    <footer className="bg-footer text-footer-foreground mt-20">
+    <footer lang="fr-CA" className="bg-footer text-footer-foreground mt-20">
       <div className="container mx-auto px-4 py-16 grid gap-10 md:grid-cols-4">
         <div>
           <img

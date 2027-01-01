@@ -73,11 +73,11 @@ export const Route = createFileRoute("/es")({
               ))}
             </ul>
             <p className="mt-6 text-sm text-muted-foreground">
-              <Link to="/" className="text-brand hover:underline">
+              <Link to="/" lang="fr-CA" hrefLang="fr-CA" className="text-brand hover:underline">
                 Français
               </Link>{" "}
               ·{" "}
-              <Link to="/en" className="text-brand hover:underline">
+              <Link to="/en" lang="en-CA" hrefLang="en-CA" className="text-brand hover:underline">
                 English
               </Link>
             </p>

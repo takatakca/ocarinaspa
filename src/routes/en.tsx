@@ -26,6 +26,7 @@ export const Route = createFileRoute("/en")({
       { rel: "canonical", href: SITE.domain + "/en" },
       { rel: "alternate", hreflang: "en-CA", href: SITE.domain + "/en" },
       { rel: "alternate", hreflang: "fr-CA", href: SITE.domain + "/" },
+      { rel: "alternate", hreflang: "es", href: SITE.domain + "/es" },
       { rel: "alternate", hreflang: "x-default", href: SITE.domain + "/" },
     ],
     scripts: [{ type: "application/ld+json", children: JSON.stringify(localBusinessSchema()) }],
@@ -76,8 +77,12 @@ export const Route = createFileRoute("/en")({
               ))}
             </ul>
             <p className="mt-6 text-sm text-muted-foreground">
-              <Link to="/" className="text-brand hover:underline">
+              <Link to="/" lang="fr-CA" hrefLang="fr-CA" className="text-brand hover:underline">
                 Version française →
+              </Link>{" "}
+              ·{" "}
+              <Link to="/es" lang="es" hrefLang="es" className="text-brand hover:underline">
+                Español (resumen)
               </Link>
             </p>
           </div>
