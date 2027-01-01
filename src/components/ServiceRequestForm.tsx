@@ -51,6 +51,12 @@ const SERVICES = [
     es: "Piezas y accesorios",
   },
   {
+    value: "Entretien de piscine",
+    fr: "Entretien de piscine",
+    en: "Pool maintenance",
+    es: "Mantenimiento de piscina",
+  },
+  {
     value: "Nettoyage de piscine",
     fr: "Nettoyage de piscine",
     en: "Pool cleaning",

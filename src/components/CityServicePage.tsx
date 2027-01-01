@@ -18,6 +18,7 @@ import {
   altLinks,
 } from "@/lib/seo";
 import { trackPhoneCall, trackQuickSubmission } from "@/lib/gtag";
+import { requestService } from "@/lib/service-city";
 
 const FR_EN_MAP: Record<string, string> = {
   "reparation-spa": "hot-tub-repair",
@@ -152,7 +153,7 @@ export function CityServicePage({ serviceSlug, villeSlug }: CityServicePageProps
               {isEn ? "Home" : "Accueil"}
             </Link>
             <span>/</span>
-            <Link to="/villes" className="hover:text-brand">
+            <Link to="/villes" search={{ service: service.slug }} className="hover:text-brand">
               {isEn ? "Cities" : "Villes"}
             </Link>
             <span>/</span>
@@ -230,7 +231,11 @@ export function CityServicePage({ serviceSlug, villeSlug }: CityServicePageProps
           )}
         </div>
         <div>
-          <ServiceRequestForm defaultCity={muni.name} defaultService={service.label} />
+          <ServiceRequestForm
+            defaultCity={muni.name}
+            defaultService={requestService(service.slug)}
+            locale={isEn ? "en" : "fr"}
+          />
         </div>
       </section>
     </Layout>
