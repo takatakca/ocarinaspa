@@ -55,13 +55,18 @@ function Services() {
             <Link
               key={s.slug}
               to="/villes"
+              search={{ service: s.slug }}
               className="group bg-card border border-border rounded-xl p-6 hover:border-brand hover:shadow-lg transition-all"
             >
               <Icon className="w-10 h-10 text-brand" strokeWidth={1.75} />
-              <h2 className="mt-4 font-display text-xl font-semibold text-foreground">{s.label}</h2>
+              <h2
+                lang={s.category === "spa-en" ? "en-CA" : "fr-CA"}
+                className="mt-4 font-display text-xl font-semibold text-foreground"
+              >
+                {s.label}
+              </h2>
               <p className="mt-2 text-sm text-muted-foreground">
-                Service de {s.verb.toLowerCase()} disponible dans les zones desservies; confirmez
-                votre ville avant le rendez-vous.
+                Confirmez la disponibilité de ce service dans votre ville avant le rendez-vous.
               </p>
               <span className="mt-4 inline-block text-brand text-sm font-semibold group-hover:underline">
                 Choisir une ville →
