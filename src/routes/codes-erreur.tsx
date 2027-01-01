@@ -1,4 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useRef, useState } from "react";
+import { searchErrorCodes } from "@/lib/error-code-search";
 import { Phone, AlertTriangle } from "lucide-react";
 import { Layout } from "@/components/Layout";
 import { SITE, altLinks, breadcrumbSchema, faqSchema } from "@/lib/seo";
@@ -50,6 +52,15 @@ export const Route = createFileRoute("/codes-erreur")({
 });
 
 function CodesErreurPage() {
+  const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  const results = searchErrorCodes(query);
+
+  function showAll() {
+    setQuery("");
+    input.current?.focus();
+  }
+
   return (
     <Layout>
       <section className="bg-surface">
@@ -84,8 +95,48 @@ function CodesErreurPage() {
       </section>
 
       <section className="container mx-auto px-4 py-14 max-w-4xl">
-        <div className="grid gap-5">
-          {SPA_ERROR_CODES.map((c) => (
+        <div role="search" aria-label="Guide des codes de spa" className="mb-6">
+          <label htmlFor="code-query" className="block font-semibold text-foreground">
+            Rechercher un code ou un symptôme
+          </label>
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <input
+              ref={input}
+              id="code-query"
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              autoComplete="off"
+              spellCheck={false}
+              maxLength={100}
+              placeholder="FLO, DRY, débit d’eau…"
+              aria-controls="code-results"
+              aria-describedby="code-hint"
+              className="min-w-0 flex-1 basis-60 rounded-md border border-input bg-background px-3 py-3 text-foreground focus-visible:outline-2 focus-visible:outline-brand"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={showAll}
+                className="min-h-11 rounded-md px-3 font-medium text-brand underline focus-visible:outline-2 focus-visible:outline-brand"
+              >
+                Afficher tous les codes
+              </button>
+            )}
+          </div>
+          <p id="code-hint" className="mt-2 text-sm text-muted-foreground">
+            Entrez le code affiché sur votre spa ou quelques mots sur le problème.
+          </p>
+          <p role="status" aria-atomic="true" className="mt-3 text-sm font-medium">
+            {results.length === 0
+              ? "Aucun code trouvé. Vérifiez le code affiché ou essayez moins de mots."
+              : results.length === 1
+                ? "1 code trouvé"
+                : `${results.length} codes trouvés`}
+          </p>
+        </div>
+        <div id="code-results" className="grid gap-5">
+          {results.map((c) => (
             <article
               key={c.code}
               id={`code-${c.code.toLowerCase()}`}
