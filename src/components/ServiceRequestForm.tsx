@@ -235,8 +235,9 @@ export function ServiceRequestForm({
     const data = Object.fromEntries(fd.entries());
     const parsed = requestSchema.safeParse(data);
     // Some native errors (e.g. a partially typed optional date) serialize as "".
-    const nativeErrors = Array.from(form.querySelectorAll<HTMLInputElement>(":invalid")).map(
-      (input) => input.name,
+    const nativeErrors = Array.from(
+      form.querySelectorAll(":invalid"),
+      (control) => control.getAttribute("name") ?? "",
     );
     const invalid = invalidFields(parsed.success ? [] : parsed.error.issues, nativeErrors);
     if (!parsed.success || invalid.length) {
@@ -281,7 +282,7 @@ export function ServiceRequestForm({
       noValidate
       onChange={onCorrection}
       onSubmit={onSubmit}
-      className="grid gap-4 bg-card p-6 md:p-8 rounded-xl border border-border shadow-sm"
+      className="grid gap-4 bg-card p-6 md:p-8 rounded-xl border border-border shadow-sm [&_[aria-invalid=true]]:scroll-mt-28 [&_[aria-invalid=true]]:border-destructive"
     >
       <div>
         <h3 className="font-display text-2xl font-bold text-foreground">{c.title}</h3>
@@ -316,7 +317,12 @@ export function ServiceRequestForm({
         />
         <Field label={c.brand} {...field("spa_brand")} />
         <Field label={c.model} {...field("spa_model")} />
-        <Select label={c.urgency} {...field("urgency")} options={urgencyOptions} choose={c.choose} />
+        <Select
+          label={c.urgency}
+          {...field("urgency")}
+          options={urgencyOptions}
+          choose={c.choose}
+        />
         <Field label={c.preferredDate} {...field("preferred_date")} type="date" />
       </div>
       <label className="grid gap-1.5">
